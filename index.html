@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#232323"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HTML"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><title>HTML em lições</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Newsreader:wght@500;600&display=swap">
+<style>
+:root{--bg:#EDF1FA;--card:#fff;--ink:#17203D;--mute:#6A7391;--line:#D5DBEE;--brand:#2F5BEA;--brand-d:#1F3FB0;--ok:#1E9E62;--ok-bg:#DDF5E8;--bad:#D93B45;--bad-bg:#FDE3E4;--gold:#F2A900;--code:#17203D;--code-ink:#CFE0FF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10152B;--card:#1A2142;--ink:#EEF1FF;--mute:#98A2C8;--line:#2B3566;--brand:#6C8CFF;--brand-d:#3E5BD6;--ok:#4BD08F;--ok-bg:#12372A;--bad:#FF7078;--bad-bg:#40191F;--code:#0A0E20;--code-ink:#CFE0FF}}
+:root[data-theme="dark"]{--bg:#10152B;--card:#1A2142;--ink:#EEF1FF;--mute:#98A2C8;--line:#2B3566;--brand:#6C8CFF;--brand-d:#3E5BD6;--ok:#4BD08F;--ok-bg:#12372A;--bad:#FF7078;--bad-bg:#40191F;--code:#0A0E20;--code-ink:#CFE0FF}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600}
+body{background:var(--bg)}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:900;font-size:15px}
+h1{font-size:28px;font-weight:900;margin:6px 0 4px;letter-spacing:-.5px}
+.sub{color:var(--mute);margin:0 0 20px}
+.path{display:flex;flex-direction:column;gap:14px}
+.lesson{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:14px;text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer}
+.lesson[disabled]{opacity:.5;cursor:not-allowed}
+.lesson:focus-visible,.opt:focus-visible,.btn:focus-visible,.x:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.badge{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--brand);color:#fff;flex:none;box-shadow:0 5px 0 var(--brand-d)}
+.lesson.done .badge{background:var(--ok);box-shadow:0 5px 0 #14764a}
+.lesson[disabled] .badge{background:var(--line);box-shadow:0 5px 0 var(--mute)}
+.lesson b{font-size:18px;font-weight:900;display:block}
+.lesson span{color:var(--mute);font-size:14px}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.x{background:none;border:0;font:inherit;font-size:24px;color:var(--mute);cursor:pointer;padding:4px 8px}
+.q{margin:18px 0 12px;font-size:22px;font-weight:900;line-height:1.3}
+pre{background:var(--code);color:var(--code-ink);padding:14px;border-radius:14px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:15px;overflow-x:auto;margin:0 0 14px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:14px;font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}
+.opt.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--card))}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt[disabled]{cursor:default}
+.foot{margin-top:auto;padding-top:20px}
+.fb{border-radius:16px;padding:14px;margin-bottom:12px;font-weight:700;line-height:1.4}
+.fb.ok{background:var(--ok-bg);color:var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--bad)}
+.fb b{display:block;font-size:18px;font-weight:900;margin-bottom:2px}
+.btn{width:100%;border:0;border-radius:16px;padding:16px;font:inherit;font-size:17px;font-weight:900;color:#fff;background:var(--brand);box-shadow:0 5px 0 var(--brand-d);cursor:pointer}
+.btn[disabled]{background:var(--line);color:var(--mute);box-shadow:0 5px 0 var(--mute);cursor:not-allowed}
+.btn.ok{background:var(--ok);box-shadow:0 5px 0 #14764a}
+.btn.bad{background:var(--bad);box-shadow:0 5px 0 #9c2a32}
+.center{text-align:center;margin:auto 0}
+.big{font-size:72px;margin:0}
+.stats{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:900}
+.streak{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px}
+.streak>div:nth-child(2){flex:1}
+.streak b{font-size:20px;font-weight:900;display:block}
+.streak span{color:var(--mute);font-size:14px}
+.flame{font-size:44px;line-height:1}
+.flame.off{filter:grayscale(1);opacity:.5}
+.week{display:flex;justify-content:space-between;margin:12px 2px 24px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--mute);font-weight:800}
+.wd i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:18px;background:var(--card)}
+.wd.on i{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--card))}
+.wd.today span{color:var(--ink)}
+.wd.today i{border-width:3px}
+.unit{display:flex;flex-direction:column;align-items:center;margin-bottom:30px;overflow-x:clip}
+.ub{width:100%;background:var(--u);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 5px 0 var(--ud);margin-bottom:24px}
+.ub b{display:block;font-size:19px;font-weight:900}
+.ub span{opacity:.9;font-size:14px}
+.link{position:relative;width:100%;height:40px}
+.link i{position:absolute;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--line)}
+.row{position:relative;display:flex;flex-direction:column;align-items:center}
+.node{width:76px;height:76px;border-radius:50%;border:0;font:inherit;font-size:32px;font-weight:900;color:#fff;display:grid;place-items:center;cursor:pointer;background:var(--u);box-shadow:0 7px 0 var(--ud)}
+.node.done{background:var(--gold);box-shadow:0 7px 0 #B07A00}
+.node.lock{background:var(--line);box-shadow:0 7px 0 var(--mute);cursor:not-allowed;color:var(--mute)}
+.node:active:not([disabled]){transform:translateY(5px);box-shadow:0 2px 0 var(--ud)}
+.node:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+.go{font-style:normal;font-weight:900;font-size:14px;background:var(--card);color:var(--u);border:2px solid var(--line);border-radius:10px;padding:4px 12px;margin-bottom:12px;position:relative;animation:bob 1.4s ease-in-out infinite}
+.go::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;background:var(--card);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.go{animation:none}}
+:root{--bg:#F5F1EA;--card:#FFFDF9;--ink:#2B2622;--mute:#7A7068;--line:#E3DACD;--brand:#D97757;--brand-d:#B8593A;--ok:#4F8A3C;--ok-bg:#E4EFD9;--bad:#B83232;--bad-bg:#F6DADA;--gold:#D9A441;--code:#2B2622;--code-ink:#F0E6D8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#232323;--card:#2D2A27;--ink:#F3ECE2;--mute:#B0A79C;--line:#46403A;--brand:#E8896A;--brand-d:#B8593A;--ok:#8CC06E;--ok-bg:#25331D;--bad:#FF8A80;--bad-bg:#3E2220;--code:#161616;--code-ink:#F0E6D8}}
+:root[data-theme="dark"]{--bg:#232323;--card:#2D2A27;--ink:#F3ECE2;--mute:#B0A79C;--line:#46403A;--brand:#E8896A;--brand-d:#B8593A;--ok:#8CC06E;--ok-bg:#25331D;--bad:#FF8A80;--bad-bg:#3E2220;--code:#161616;--code-ink:#F0E6D8}
+h1,.q,.ub b,.streak b,.hero p{font-family:"Newsreader",Georgia,serif;font-weight:600}
+h1{font-size:30px}.q{font-size:24px}
+.ic{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none}
+.fl{color:#E8590C}.sp{color:var(--gold)}.ht{color:#D6453D}
+.chip{display:inline-flex;gap:6px;align-items:center}
+.x{display:grid;place-items:center}.x .ic{width:26px;height:26px}
+.bar i{background:var(--brand)}
+.btn,.btn.ok,.btn.bad,.btn[disabled]{box-shadow:none;border-radius:14px}
+.opt{border-bottom-width:2px}
+.hero{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+.hero .mas{width:76px;height:76px;flex:none}
+.hero p{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:0;font-size:19px;line-height:1.25}
+.hero p::before{content:"";position:absolute;left:-7px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--card);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.big{display:flex;justify-content:center;margin:0}.big .mas{width:140px;height:140px}
+.flame .ic{width:1em;height:1em}
+.wd i{border-radius:11px}.wd i .ic{width:18px;height:18px}
+.wd.on i{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card))}
+.ub{border-radius:18px;box-shadow:none}
+.node{border-radius:24px;box-shadow:none}
+.node .ic{width:32px;height:32px}
+.node.cur{box-shadow:0 0 0 7px color-mix(in srgb,var(--u) 22%,transparent)}
+.node.done{background:var(--card);color:var(--u);border:2.5px solid var(--u);box-shadow:none}
+.node.done .ic{stroke-width:3}
+.node.lock{box-shadow:none}
+.node:active:not([disabled]){transform:scale(.95);box-shadow:none}
+#app{padding-bottom:110px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin:-16px -16px 18px;padding:12px 16px 10px}
+.sb{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:900;font-size:17px}
+.sb span{display:inline-flex;gap:6px;align-items:center}
+.sb .ic{width:22px;height:22px}
+.cpp{background:var(--brand);color:#fff;border-radius:8px;padding:3px 8px;font-size:15px}
+.sb .off{color:var(--mute)}.sb .off .ic{filter:grayscale(1);opacity:.6}
+.ban{display:flex;justify-content:space-between;align-items:center;background:var(--u);color:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 4px 0 var(--ud)}
+.ban span{display:block;font-size:13px;font-weight:800;opacity:.9}
+.ban b{font-family:"Newsreader",Georgia,serif;font-size:21px;font-weight:600}
+.pr{--p:0;width:46px;height:46px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.3) 0);display:grid;place-items:center;position:relative;flex:none}
+.pr::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--u)}
+.pr s{position:relative;text-decoration:none;font-size:12px;font-weight:900}
+.dv{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 28px;color:var(--mute);font-weight:800;font-size:14px}
+.dv i{flex:1;height:2px;background:var(--line)}.dv em{font-style:normal}
+.link{height:34px}
+.node,.node.cur,.node.done,.node.lock{position:relative;display:block;width:84px;height:96px;padding:0;border:0;background:none;box-shadow:none;border-radius:0;color:#fff;cursor:pointer}
+.node.lock{cursor:not-allowed}
+.nb,.nf{position:absolute;left:0;width:84px;height:88px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.nb{top:8px;background:var(--ud)}
+.nf{top:0;background:var(--u);display:grid;place-items:center;transition:transform .08s}
+.node .ic{width:34px;height:34px}
+.node.lock .nf{background:var(--line);color:var(--mute)}
+.node.lock .nb{background:color-mix(in srgb,var(--mute) 50%,var(--line))}
+.node:active:not([disabled]){transform:none;box-shadow:none}
+.node:active:not([disabled]) .nf{transform:translateY(6px)}
+.cb{background:none;border:0;padding:0;cursor:pointer;display:block;width:84px}
+.chest{width:84px;height:74px;display:block}
+.cb.lk{--cl:var(--line);--cb:color-mix(in srgb,var(--mute) 45%,var(--line));--ck:var(--mute);cursor:not-allowed}
+.cb.rd{--cl:#E0A93C;--cb:#B8851F;--ck:#FFF4D6}
+.cb.cl{--cl:#E0A93C;--cb:#B8851F;--ck:#FFF4D6;opacity:.4;cursor:default}
+.cb:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+.pal{position:absolute;top:26px;width:84px;height:84px}
+.pal.l{right:calc(100% + 16px)}.pal.r{left:calc(100% + 16px)}
+.pal .mas{width:84px;height:84px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav>div{max-width:480px;margin:0 auto;display:flex}
+.nv{flex:1;background:none;border:0;padding:10px 0 8px;color:var(--mute);font:inherit;font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.nv .ic{width:26px;height:26px}
+.nv.on{color:var(--brand)}
+.nv:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
+@keyframes pop{0%{transform:scale(.92)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-24px) scale(1.06)}60%{transform:scale(.96)}100%{transform:none}}
+@keyframes float{50%{transform:translateY(-5px)}}
+@keyframes wig{25%{transform:rotate(-9deg) scale(1.1)}75%{transform:rotate(9deg) scale(1.1)}}
+.opt,.btn,.nv,.cb,.x{transition:transform .1s,background-color .15s,border-color .15s}
+.opt:active:not([disabled]){transform:translateY(2px) scale(.985)}
+.btn:active:not([disabled]){transform:translateY(3px) scale(.98)}
+.nv:active{transform:scale(.9)}
+.x:active{transform:scale(.85)}
+.opt.sel{animation:pop .18s}
+.opt.right{animation:pop .4s}
+.opt.wrong{animation:shake .4s}
+.fb{animation:rise .25s ease-out}
+.chip.hit{animation:shake .4s}
+.big .mas{animation:hop .8s ease-out}
+.big~h1{animation:rise .4s .15s backwards}
+.stat{animation:rise .4s backwards}.stat:nth-child(2){animation-delay:.12s}
+.pal .mas{animation:float 3.2s ease-in-out infinite}
+.cb.open{animation:wig .35s}
+.nv.on .ic{animation:pop .3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes fade{from{opacity:0}}
+@keyframes slide{from{transform:translateY(100%)}}
+.pp{position:relative;width:100%;margin:16px 0 8px;background:var(--u);color:#fff;border-radius:18px;padding:16px;text-align:left;animation:rise .2s ease-out}
+.pp::before{content:"";position:absolute;top:-7px;left:var(--ax,50%);width:16px;height:16px;margin-left:-8px;background:var(--u);transform:rotate(45deg);border-radius:3px}
+.pp b{display:block;font-family:"Newsreader",Georgia,serif;font-size:22px;font-weight:600}
+.pp span{display:block;opacity:.92;margin:2px 0 14px;font-size:15px}
+.pgo{width:100%;border:0;border-radius:14px;background:#fff;color:var(--ud);font:inherit;font-weight:900;font-size:16px;padding:14px;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer;transition:transform .1s}
+.pgo:active{transform:translateY(3px);box-shadow:none}
+.pgo:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sh{position:fixed;inset:0;z-index:20}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fade .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom,0px));text-align:center;animation:slide .25s ease-out}
+.grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 16px}
+.sheet .mas{width:110px;height:110px}
+.sheet p{font-family:"Newsreader",Georgia,serif;font-size:24px;line-height:1.25;margin:10px 0 22px}
+.lose{background:none;border:0;color:var(--bad);font:inherit;font-weight:900;font-size:16px;padding:16px;margin-top:6px;cursor:pointer;width:100%}
+.lose:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.mas .ey{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.mas.cheer .al,.mas.cheer .rr{transform-box:fill-box;transform-origin:center}
+.mas.cheer .al{animation:flapl .4s ease-in-out infinite alternate}
+.mas.cheer .rr{animation:flapr .4s ease-in-out infinite alternate}
+@keyframes flapl{to{transform:translateY(-1px) rotate(-20deg)}}
+@keyframes flapr{to{transform:translateY(-1px) rotate(20deg)}}
+.hero .mas{animation:float 3.6s ease-in-out infinite}
+.opts2{margin:6px 0 18px;display:flex;flex-direction:column;gap:12px}
+.ol{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ol>span{font-weight:800}
+.seg{display:flex;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.sg{border:0;background:none;font:inherit;font-weight:800;font-size:14px;color:var(--mute);padding:7px 11px;border-radius:9px;cursor:pointer;transition:background-color .15s,color .15s,transform .1s}
+.sg:active{transform:scale(.94)}
+.sg.on{background:var(--brand);color:#fff}
+.sg:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+.goal{margin:6px 0 18px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+.goal b{display:block;font-family:"Newsreader",Georgia,serif;font-size:19px;font-weight:600}
+.goal span{color:var(--mute);font-size:14px}
+.gb{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.gb i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .4s}
+.cf{position:fixed;top:-12px;width:9px;height:9px;z-index:15;pointer-events:none;animation:fall 2s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}}
+.gd{margin-top:22px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+.gd h2{font-family:"Newsreader",Georgia,serif;font-size:21px;font-weight:600;margin:0 0 8px}
+.gd ul{margin:0 0 14px;padding-left:18px;line-height:1.5}
+.gd li{margin-bottom:6px}
+.lk{display:flex;flex-direction:column;gap:8px}
+.lk a{display:block;padding:12px 14px;border:2px solid var(--line);border-radius:12px;color:var(--brand);font-weight:800;text-decoration:none;transition:transform .1s}
+.lk a:active{transform:scale(.98)}
+.lk a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.opts.chips{flex-direction:row;flex-wrap:wrap}
+.opts.chips .opt{flex:0 0 auto;border-bottom-width:2px;padding:12px 18px}
+.bl{display:inline-block;min-width:2.6em;border-bottom:2px solid var(--code-ink);text-align:center;padding:0 4px;color:#fff}
+.bl.fl{border-color:var(--brand);color:var(--brand)}
+.bl.ok{color:#4BD08F;border-color:#4BD08F}
+.bl.bad{color:#FF7078;border-color:#FF7078}
+.fb{display:flex;gap:12px;align-items:center}
+.fm .mas{width:56px;height:40px;display:block}
+.lv{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin:6px 0 18px}
+.lv b{font-family:"Newsreader",Georgia,serif;font-size:22px;font-weight:600;margin-right:8px}
+.lv span{color:var(--brand);font-weight:800}
+.lv small{display:block;color:var(--mute);margin-top:8px}
+.mh{font-family:"Newsreader",Georgia,serif;font-size:21px;font-weight:600;margin:4px 0 10px}
+.md{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.mdl{border:2px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center;color:var(--mute);font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mdl .ic{width:26px;height:26px}
+.mdl.on{color:var(--ink);border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--card))}
+.mdl.on .ic{color:var(--brand)}
+.zap{position:absolute;bottom:-8px;left:50%;margin-left:-60px;width:120px;height:112px;pointer-events:none;fill:none;stroke:var(--u);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--u))}
+.zap path{opacity:.95;animation:zap 1.8s steps(1) infinite}
+.zap path:nth-child(2){animation-delay:.3s}.zap path:nth-child(3){animation-delay:.7s}.zap path:nth-child(4){animation-delay:1.1s}
+@keyframes zap{0%,100%{opacity:.95}20%{opacity:0}35%{opacity:.95}50%{opacity:0}65%{opacity:.95}}
+@keyframes tapb{0%{transform:none}40%{transform:translateY(7px) scale(.93)}100%{transform:none}}
+.node.tap:not(.lock) .nf{animation:tapb .35s}
+.node.lock.tap .nf{animation:shake .4s}
+.pp.lk{background:var(--card);border:2px solid var(--line);color:var(--mute);text-align:center;font-weight:800;padding:16px}
+.pp.lk::before{background:var(--card);border-left:2px solid var(--line);border-top:2px solid var(--line)}
+.stars{display:flex;gap:4px;margin-top:8px}
+.stars .ic{width:20px;height:20px}
+.stars .mt{color:var(--line)}
+.stars.big2{justify-content:center;margin:10px 0}
+.stars.big2 .ic{width:36px;height:36px}
+.chip s{text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var LESSONS=[
+{t:"Primeira página",d:"Estrutura básica",e:"👋",i:{b:["HTML é a linguagem que dá estrutura às páginas da web. Ele usa tags, que ficam entre < e >.", "Quase toda tag abre e fecha: <p> abre e </p> fecha. O que fica no meio é o conteúdo.", "Uma página tem duas partes: head (informações, como o título) e body (o que aparece na tela)."],c:"<!DOCTYPE html>\n<html>\n<head>\n  <title>Meu site</title>\n</head>\n<body>\n  <p>Olá!</p>\n</body>\n</html>"},q:[{"p": "Qual tag guarda tudo o que aparece na tela?", "o": ["<head>", "<body>", "<title>", "<html>"], "a": 1, "x": "O body é o corpo da página, onde fica o conteúdo visível."}, {"p": "Qual tag fecha o parágrafo?", "o": ["<p/>", "</p>", "<end>", "<p>"], "a": 1, "x": "A tag de fechamento leva uma barra antes do nome."}, {"p": "Onde aparece o texto da tag title?", "o": ["No meio da página", "Na aba do navegador", "No rodapé", "Em lugar nenhum"], "a": 1, "x": "O title dá nome à aba do navegador."}, {"p": "Para que serve <!DOCTYPE html>?", "o": ["Avisar que o documento é HTML5", "Criar um título", "Fazer um link", "Abrir o body"], "a": 0, "x": "Ela diz ao navegador qual versão de HTML usar."}, {"p": "Qual tag envolve a página inteira?", "o": ["<body>", "<head>", "<html>", "<page>"], "a": 2, "x": "O html é a raiz: head e body ficam dentro dele."}]},
+{t:"Textos",d:"Títulos e parágrafos",e:"📦",i:{b:["Os títulos vão de <h1> (o maior e mais importante) até <h6> (o menor).", "Parágrafos usam <p>. Para quebrar a linha dentro do texto, use <br>, que não precisa de fechamento.", "<strong> deixa o texto em negrito e <em> em itálico, e os dois dão ênfase de significado."],c:"<h1>Meu blog</h1>\n<p>Texto <strong>importante</strong> e <em>suave</em>.<br>Outra linha.</p>"},q:[{"p": "Qual tag cria o título mais importante?", "o": ["<h6>", "<h1>", "<title>", "<big>"], "a": 1, "x": "h1 é o título principal da página."}, {"p": "Qual tag quebra a linha?", "o": ["<br>", "<lb>", "<nl>", "<break>"], "a": 0, "x": "br vem de break e não tem fechamento."}, {"p": "Como deixar uma palavra em negrito?", "o": ["<em>palavra</em>", "<b>palavra</p>", "<strong>palavra</strong>", "<bold>palavra</bold>"], "a": 2, "x": "strong marca texto importante, em negrito."}, {"p": "O que aparece no navegador?", "c": "<em>Oi</em>", "o": ["Oi em itálico", "Oi em negrito", "<em>Oi</em>", "Nada"], "a": 0, "x": "A tag em deixa o texto em itálico."}, {"p": "Qual é o menor título?", "o": ["h1", "h3", "h6", "h9"], "a": 2, "x": "Existem h1 a h6. O h6 é o menor."}]},
+{t:"Links e imagens",d:"a e img",e:"🔁",i:{b:["O link usa a tag <a>. O destino vai no atributo href.", "Imagens usam <img>, que não fecha. O atributo src diz onde está o arquivo.", "Sempre escreva alt na imagem: é o texto descritivo para quem não consegue vê-la."],c:"<a href=\"https://exemplo.com\">Visitar</a>\n<img src=\"gato.png\" alt=\"Um gato cinza\">"},q:[{"p": "Qual atributo guarda o destino do link?", "o": ["src", "href", "link", "url"], "a": 1, "x": "href significa hypertext reference."}, {"p": "Qual tag mostra uma imagem?", "o": ["<image>", "<pic>", "<img>", "<a>"], "a": 2, "x": "img não precisa de tag de fechamento."}, {"p": "Para que serve o alt?", "o": ["Mudar o tamanho", "Descrever a imagem em texto", "Criar um link", "Escolher a cor"], "a": 1, "x": "Leitores de tela e imagens quebradas usam o alt."}, {"p": "Qual atributo diz onde a imagem está?", "o": ["href", "alt", "src", "path"], "a": 2, "x": "src vem de source: a origem do arquivo."}, {"p": "O que o usuário vê e clica?", "c": "<a href=\"https://a.com\">Ir</a>", "o": ["Ir", "https://a.com", "<a>", "href"], "a": 0, "x": "O texto entre as tags é o que aparece."}]},
+{t:"Listas",d:"ul, ol e li",e:"✓",i:{b:["<ul> cria lista com marcadores. <ol> cria lista numerada.", "Cada item da lista usa <li>, sempre dentro de ul ou ol.", "Listas podem ficar dentro de outras listas, formando subitens."],c:"<ul>\n  <li>Pão</li>\n  <li>Leite</li>\n</ul>\n<ol>\n  <li>Ligar</li>\n  <li>Testar</li>\n</ol>"},q:[{"p": "Qual tag cria lista numerada?", "o": ["<ul>", "<ol>", "<li>", "<nl>"], "a": 1, "x": "ol vem de ordered list."}, {"p": "Qual tag marca cada item?", "o": ["<item>", "<li>", "<ul>", "<p>"], "a": 1, "x": "li vem de list item."}, {"p": "Quantos marcadores aparecem?", "c": "<ul>\n  <li>A</li>\n  <li>B</li>\n</ul>", "o": ["1", "2", "3", "0"], "a": 1, "x": "Há dois li dentro do ul."}, {"p": "Quais tags podem conter li?", "o": ["Só ul", "Só ol", "ul ou ol", "body"], "a": 2, "x": "Os itens ficam dentro de uma lista."}, {"p": "Complete: lista sem ordem é...", "c": "<ul>\n  <li>Sol</li>\n</ul>", "o": ["ol", "ul", "li", "dl"], "a": 1, "x": "ul é unordered list: marcadores, sem número."}]},
+{t:"Estrutura da página",d:"header, main e footer",e:"📦",i:{b:["Tags semânticas dizem o papel de cada parte: <header> é o topo, <nav> traz os menus e <main> guarda o conteúdo principal.", "<section> separa blocos de assunto e <footer> é o rodapé.", "<div> é uma caixa genérica, sem significado. Use quando nenhuma tag semântica servir."],c:"<header>Meu site</header>\n<nav>Menu</nav>\n<main>\n  <section>Texto</section>\n</main>\n<footer>2026</footer>"},q:[{"p": "Qual tag é o rodapé?", "o": ["<bottom>", "<footer>", "<end>", "<foot>"], "a": 1, "x": "footer guarda créditos, contato e direitos."}, {"p": "Onde fica o conteúdo principal?", "o": ["<main>", "<nav>", "<header>", "<aside>"], "a": 0, "x": "main é o conteúdo central da página."}, {"p": "Qual tag agrupa os links de menu?", "o": ["<menu>", "<links>", "<nav>", "<top>"], "a": 2, "x": "nav é a área de navegação."}, {"p": "Quando usar div?", "o": ["Sempre", "Quando nenhuma tag semântica serve", "Nunca", "Só no head"], "a": 1, "x": "div é uma caixa sem significado, útil para agrupar."}, {"p": "Qual é a vantagem das tags semânticas?", "o": ["Deixam a página mais colorida", "Dão significado ao código", "Aceleram a internet", "Escondem texto"], "a": 1, "x": "Elas ajudam leitores de tela e buscadores a entender a página."}]},
+{t:"Formulários",d:"form, input e button",e:"💡",i:{b:["<form> envolve os campos que o usuário preenche.", "<input> cria um campo. O atributo type muda o tipo: text, email, password, checkbox...", "<label> descreve o campo e <button> envia o formulário."],c:"<form>\n  <label>Nome</label>\n  <input type=\"text\">\n  <button>Enviar</button>\n</form>"},q:[{"p": "Qual atributo define o tipo do campo?", "o": ["kind", "type", "mode", "name"], "a": 1, "x": "input type=\"email\" cria um campo de email."}, {"p": "Qual type esconde o que é digitado?", "o": ["secret", "hidden", "password", "text"], "a": 2, "x": "password mostra bolinhas no lugar das letras."}, {"p": "Qual tag cria o botão?", "o": ["<button>", "<click>", "<send>", "<submit>"], "a": 0, "x": "button cria um botão clicável."}, {"p": "Qual tag descreve um campo?", "o": ["<label>", "<text>", "<title>", "<name>"], "a": 0, "x": "label ajuda quem usa o campo e leitores de tela."}, {"p": "Complete o código para criar um campo de email:", "c": "<input type=\"___\">", "o": ["email", "mail", "text", "at"], "a": 0, "x": "type=\"email\" valida o formato do endereço."}]},
+{t:"Tabelas",d:"table, tr, th e td",e:"🔒",i:{b:["<table> cria a tabela. Cada linha usa <tr> (table row).", "Dentro da linha, <th> é um cabeçalho e <td> é uma célula de dados.", "As tags ficam aninhadas: table contém tr, e tr contém th ou td."],c:"<table>\n  <tr><th>Nome</th><th>Nota</th></tr>\n  <tr><td>Ana</td><td>9</td></tr>\n</table>"},q:[{"p": "Qual tag cria uma linha?", "o": ["<td>", "<tr>", "<th>", "<row>"], "a": 1, "x": "tr vem de table row."}, {"p": "Qual tag é uma célula de dados?", "o": ["<td>", "<tr>", "<tb>", "<cell>"], "a": 0, "x": "td vem de table data."}, {"p": "Quantas colunas tem esta tabela?", "c": "<table>\n  <tr><td>A</td><td>B</td><td>C</td></tr>\n</table>", "o": ["1", "2", "3", "6"], "a": 2, "x": "A linha tem três células."}, {"p": "Qual tag marca o cabeçalho de uma coluna?", "o": ["<td>", "<head>", "<th>", "<top>"], "a": 2, "x": "th é negrito e centralizado por padrão."}, {"p": "Onde ficam os td?", "o": ["Direto no table", "Dentro de tr", "Dentro de ul", "No head"], "a": 1, "x": "As células sempre ficam dentro de uma linha."}]},
+{t:"Atributos e estilo",d:"id, class e CSS",e:"🔁",i:{b:["Atributos dão informações extras a uma tag: id é único na página e class pode se repetir.", "O CSS controla a aparência. O jeito mais simples é o atributo style.", "O jeito mais organizado é uma tag <style> no head, ou um arquivo ligado com <link rel=\"stylesheet\">."],c:"<p id=\"aviso\" class=\"destaque\" style=\"color: blue;\">Oi</p>"},q:[{"p": "Qual linguagem controla as cores e o visual?", "o": ["HTML", "CSS", "SQL", "PHP"], "a": 1, "x": "HTML estrutura, CSS decora."}, {"p": "Qual atributo deve ser único na página?", "o": ["class", "id", "style", "alt"], "a": 1, "x": "Dois elementos não devem ter o mesmo id."}, {"p": "De que cor fica o texto?", "c": "<p style=\"color: blue;\">Oi</p>", "o": ["Azul", "Vermelho", "Preto", "Verde"], "a": 0, "x": "color: blue; pinta o texto de azul."}, {"p": "Quantos elementos podem ter a mesma class?", "o": ["Só um", "Dois", "Quantos quiser", "Nenhum"], "a": 2, "x": "class serve para agrupar vários elementos."}, {"p": "Qual tag liga um arquivo CSS?", "o": ["<css>", "<link>", "<style.css>", "<a>"], "a": 1, "x": "link rel=\"stylesheet\" href=\"estilo.css\" no head."}]},
+
+{t:"Vídeo e áudio",d:"video e audio",e:"🔒",i:{b:["<video> mostra um vídeo e <audio> toca um som. O arquivo vai no atributo src.", "Sem o atributo controls, o player não mostra botões de play e pausa.", "Dentro do vídeo você pode escrever um texto: ele aparece quando o navegador não suporta a tag."],c:"<video src=\"filme.mp4\" controls></video>\n<audio src=\"musica.mp3\" controls></audio>"},q:[{"p": "Qual tag toca um som?", "o": ["<sound>", "<audio>", "<music>", "<mp3>"], "a": 1, "x": "audio toca arquivos de som."}, {"p": "Qual atributo mostra os botões de play?", "o": ["play", "buttons", "controls", "show"], "a": 2, "x": "Sem controls o usuário não tem botões."}, {"p": "Qual atributo diz onde está o arquivo?", "o": ["href", "src", "path", "file"], "a": 1, "x": "src vem de source."}, {"p": "Qual tag mostra vídeos?", "o": ["<movie>", "<media>", "<video>", "<film>"], "a": 2, "x": "video é a tag oficial para vídeos."}, {"p": "O que acontece sem controls?", "o": ["Dá erro", "O vídeo some", "O player não mostra botões", "O vídeo toca mais rápido"], "a": 2, "x": "O vídeo existe, mas sem botões na tela."}]},
+{t:"Mais tags de texto",d:"code, pre e comentários",e:"💡",i:{b:["<code> marca um trecho de código e <pre> mantém espaços e quebras de linha exatamente como escritos.", "<blockquote> é uma citação em bloco e <hr> desenha uma linha horizontal.", "Comentários começam com <\x21-- e terminam com -->. O navegador não mostra o que está dentro."],c:"<\x21-- isto não aparece -->\n<blockquote>Frase famosa</blockquote>\n<hr>\n<pre><code>x = 1</code></pre>"},q:[{"p": "Como escrever um comentário em HTML?", "o": ["// texto", "<\x21-- texto -->", "# texto", "/* texto */"], "a": 1, "x": "Comentários usam <\x21-- e -->."}, {"p": "Qual tag mantém espaços e quebras de linha?", "o": ["<pre>", "<br>", "<p>", "<span>"], "a": 0, "x": "pre mostra o texto exatamente como foi escrito."}, {"p": "Qual tag desenha uma linha horizontal?", "o": ["<line>", "<hr>", "<br>", "<border>"], "a": 1, "x": "hr vem de horizontal rule."}, {"p": "Qual tag marca um trecho de código?", "o": ["<code>", "<\x73cript>", "<key>", "<dev>"], "a": 0, "x": "code usa fonte monoespaçada."}, {"p": "O que aparece na tela?", "c": "<p>Oi</p>\n<\x21-- <p>Tchau</p> -->", "o": ["Oi", "Tchau", "Oi Tchau", "Nada"], "a": 0, "x": "O que está no comentário fica escondido."}]},
+{t:"Links avançados",d:"target, âncoras e mailto",e:"🔁",i:{b:["target=\"_blank\" abre o link em outra aba. Use junto com rel=\"noopener\" por segurança.", "Âncoras levam a um ponto da própria página: href=\"#contato\" vai até o elemento com id=\"contato\".", "href=\"mailto:oi@site.com\" abre o programa de email, e caminhos como \"pasta/pagina.html\" ligam arquivos do seu site."],c:"<a href=\"#fim\">Ir ao fim</a>\n<a href=\"https://a.com\" target=\"_blank\">Nova aba</a>\n<a href=\"mailto:oi@site.com\">Email</a>\n<p id=\"fim\">Fim</p>"},q:[{"p": "Qual atributo abre o link em outra aba?", "o": ["new", "target=\"_blank\"", "open", "window"], "a": 1, "x": "target=\"_blank\" abre numa aba nova."}, {"p": "Para onde leva href=\"#topo\"?", "o": ["Para o site topo.com", "Para o elemento com id topo", "Para o email topo", "Para o fim"], "a": 1, "x": "O # leva ao elemento com aquele id."}, {"p": "Qual começo de href abre o email?", "o": ["email:", "mail:", "mailto:", "to:"], "a": 2, "x": "mailto: abre o programa de email."}, {"p": "Qual link aponta para um arquivo da mesma pasta?", "o": ["href=\"sobre.html\"", "href=\"C:sobre\"", "href=\"sobre://\"", "href=\"@sobre\""], "a": 0, "x": "Basta escrever o nome do arquivo."}, {"p": "Complete o código para abrir numa nova aba:", "c": "<a href=\"x.html\" target=\"___\">Ver</a>", "o": ["_blank", "_self", "_top", "_new"], "a": 0, "x": "_blank é o valor que abre uma nova aba."}]},
+{t:"CSS: seletores",d:"Escolher o que estilizar",e:"📦",i:{b:["Uma regra CSS tem seletor e declarações: p { color: red; }. O seletor escolhe quem recebe o estilo.", "Seletor de tag usa o nome (p). Classe usa ponto (.destaque). Id usa cerquilha (#topo).", "Propriedades comuns: color (cor do texto), background-color (fundo) e font-size (tamanho da letra)."],c:"p { color: red; }\n.destaque { background-color: yellow; }\n#topo { font-size: 30px; }"},q:[{"p": "Como escolher todos os elementos com class destaque?", "o": ["#destaque", "destaque", "*destaque", ".destaque"], "a": 3, "x": "Classe usa ponto antes do nome."}, {"p": "Como escolher o elemento com id topo?", "o": ["#topo", ".topo", "topo", "@topo"], "a": 0, "x": "Id usa cerquilha."}, {"p": "Qual propriedade muda a cor do texto?", "o": ["color", "text-color", "font", "paint"], "a": 0, "x": "color pinta o texto."}, {"p": "Qual propriedade muda a cor do fundo?", "o": ["bg", "background-color", "fill", "color-bg"], "a": 1, "x": "background-color define o fundo."}, {"p": "O que esta regra faz?", "c": "h1 { color: green; }", "o": ["Deixa os h1 verdes", "Deixa os p verdes", "Deixa tudo verde", "Nada"], "a": 0, "x": "O seletor h1 escolhe todos os títulos h1."}]},
+{t:"CSS: a caixa",d:"margin, padding e border",e:"🔒",i:{b:["Todo elemento é uma caixa: conteúdo, padding (espaço por dentro), border (borda) e margin (espaço por fora).", "padding afasta o conteúdo da borda. margin afasta a caixa dos vizinhos.", "border: 2px solid blue; cria uma borda azul sólida de 2 pixels."],c:".cartao {\n  padding: 16px;\n  margin: 10px;\n  border: 2px solid blue;\n}"},q:[{"p": "Qual propriedade cria espaço por dentro da caixa?", "o": ["margin", "padding", "space", "gap"], "a": 1, "x": "padding fica entre o conteúdo e a borda."}, {"p": "Qual propriedade afasta a caixa dos vizinhos?", "o": ["padding", "border", "margin", "inset"], "a": 2, "x": "margin é o espaço por fora."}, {"p": "O que faz este código?", "c": "border: 1px solid red;", "o": ["Cria uma borda vermelha de 1px", "Cria um fundo vermelho", "Muda a letra", "Nada"], "a": 0, "x": "Borda de 1 pixel, sólida e vermelha."}, {"p": "Qual é a ordem da caixa, de dentro para fora?", "o": ["margin, border, padding", "conteúdo, padding, border, margin", "border, conteúdo, margin", "padding, conteúdo, margin"], "a": 1, "x": "Conteúdo, padding, borda e margin."}, {"p": "Complete o código para afastar 20px por dentro:", "c": ".caixa { ___: 20px; }", "o": ["padding", "margin", "border", "width"], "a": 0, "x": "padding aumenta o espaço interno."}]},
+{t:"CSS: flexbox",d:"Alinhar em linha",e:"✓",i:{b:["display: flex; faz os filhos de uma caixa ficarem lado a lado.", "justify-content alinha na horizontal (center, space-between). align-items alinha na vertical.", "flex-direction: column coloca os itens um embaixo do outro, e gap cria espaço entre eles."],c:".menu {\n  display: flex;\n  justify-content: center;\n  gap: 10px;\n}"},q:[{"p": "Qual declaração ativa o flexbox?", "o": ["display: flex;", "flex: on;", "layout: flex;", "position: flex;"], "a": 0, "x": "display: flex transforma a caixa em contêiner flex."}, {"p": "Qual propriedade alinha na horizontal?", "o": ["align-items", "justify-content", "text-align-x", "flex-x"], "a": 1, "x": "Por padrão, justify-content cuida do eixo horizontal."}, {"p": "Como colocar os itens um embaixo do outro?", "o": ["flex-direction: column;", "flex-wrap: down;", "display: stack;", "align: vertical;"], "a": 0, "x": "column muda a direção para vertical."}, {"p": "Para que serve o gap?", "o": ["Colorir", "Criar espaço entre os itens", "Girar", "Esconder"], "a": 1, "x": "gap é o espaço entre os filhos."}, {"p": "O que acontece com os filhos?", "c": ".linha {\n  display: flex;\n  justify-content: center;\n}", "o": ["Ficam lado a lado e centralizados", "Somem", "Ficam em coluna", "Ficam sem espaço"], "a": 0, "x": "flex em linha e justify-content centraliza."}]},
+{t:"Formulários 2",d:"select, textarea e checkbox",e:"🔁",i:{b:["<textarea> é um campo de texto grande. <select> cria uma lista de opções, cada uma com <option>.", "type=\"checkbox\" permite marcar várias opções e type=\"radio\" só uma, entre as que têm o mesmo name.", "placeholder mostra uma dica dentro do campo e required impede enviar o formulário vazio."],c:"<select>\n  <option>Azul</option>\n  <option>Verde</option>\n</select>\n<input type=\"text\" placeholder=\"Seu nome\" required>"},q:[{"p": "Qual tag cria uma lista suspensa?", "o": ["<list>", "<select>", "<drop>", "<menu>"], "a": 1, "x": "select guarda várias option."}, {"p": "Qual atributo impede enviar o campo vazio?", "o": ["need", "must", "required", "notempty"], "a": 2, "x": "required exige preenchimento."}, {"p": "Qual type permite escolher só uma opção do grupo?", "o": ["radio", "checkbox", "text", "select"], "a": 0, "x": "Radios com o mesmo name funcionam como grupo."}, {"p": "Para que serve o placeholder?", "o": ["Dica de preenchimento dentro do campo", "Mudar a cor", "Enviar", "Validar email"], "a": 0, "x": "Ele some quando você começa a digitar."}, {"p": "Qual tag cria um campo de texto grande?", "o": ["<input>", "<bigtext>", "<textarea>", "<paragraph>"], "a": 2, "x": "textarea aceita várias linhas."}]},
+{t:"Boas práticas",d:"lang, meta e acessibilidade",e:"💡",i:{b:["Coloque lang no html (<html lang=\"pt-BR\">) para dizer o idioma da página.", "No head, <meta charset=\"utf-8\"> mostra acentos corretamente e a meta viewport ajuda a página a funcionar no celular.", "Use alt nas imagens, títulos em ordem e indentação no código. Isso ajuda pessoas e buscadores."],c:"<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width\">\n  <title>Site</title>\n</head>"},q:[{"p": "Para que serve meta charset utf-8?", "o": ["Mostrar acentos corretamente", "Mudar a cor", "Criar link", "Abrir o celular"], "a": 0, "x": "Ele define a codificação dos caracteres."}, {"p": "Onde se coloca o atributo lang?", "o": ["No body", "Na tag html", "No title", "No footer"], "a": 1, "x": "<html lang=\"pt-BR\"> indica o idioma."}, {"p": "Qual meta ajuda no celular?", "o": ["viewport", "phone", "mobile", "screen"], "a": 0, "x": "viewport ajusta a largura à tela."}, {"p": "Por que escrever alt nas imagens?", "o": ["Para acessibilidade", "Para colorir", "Para esconder", "Para animar"], "a": 0, "x": "Leitores de tela leem o alt em voz alta."}, {"p": "Em qual ordem usar os títulos?", "o": ["h1, depois h2, depois h3", "h6 primeiro", "Qualquer ordem", "Só h1"], "a": 0, "x": "Uma hierarquia clara ajuda quem navega pelos títulos."}]},
+
+{t:"Bloco e linha",d:"div e span",e:"📦",i:{b:["<div> é uma caixa em bloco: ocupa a linha toda. <span> é em linha: só ocupa o tamanho do conteúdo, e serve para estilizar um pedaço do texto."],c:"<div>Caixa</div>\n<p>Texto <span>destacado</span></p>"},q:[{"p": "Qual tag é em linha?", "o": ["<div>", "<span>", "<p>", "<h1>"], "a": 1, "x": "span só ocupa o espaço do seu conteúdo."}, {"p": "Qual tag ocupa a linha toda?", "o": ["<span>", "<em>", "<div>", "<a>"], "a": 2, "x": "div é um elemento de bloco."}, {"p": "Para estilizar só uma palavra do parágrafo, use...", "o": ["<div>", "<span>", "<section>", "<main>"], "a": 1, "x": "span não quebra a linha."}]},
+{t:"Entidades",d:"&lt; &copy; e &nbsp;",e:"🔁",i:{b:["Alguns símbolos têm código próprio. &lt; mostra <, &gt; mostra >, &copy; mostra © e &nbsp; cria um espaço que não quebra a linha."],c:"<p>5 &lt; 8 &copy; 2026</p>"},q:[{"p": "Qual código mostra o símbolo < na tela?", "o": ["&lt;", "&less;", "&bracket;", "&sm;"], "a": 0, "x": "lt vem de less than."}, {"p": "O que &copy; mostra?", "o": ["®", "©", "™", "$"], "a": 1, "x": "copy mostra o símbolo de copyright."}, {"p": "Para que serve &nbsp;?", "o": ["Criar um espaço que não quebra a linha", "Pular linha", "Criar negrito", "Apagar texto"], "a": 0, "x": "nbsp é non-breaking space."}]},
+{t:"Descrição e título",d:"SEO básico",e:"✓",i:{b:["No head, <meta name=\"description\"> resume a página para os buscadores. O <title> deve ser curto e claro: aparece na aba e nos resultados de busca."],c:"<head>\n  <title>Receitas fáceis</title>\n  <meta name=\"description\" content=\"Receitas rápidas\">\n</head>"},q:[{"p": "Onde fica a meta description?", "o": ["No body", "No head", "No footer", "No título"], "a": 1, "x": "Informações da página ficam no head."}, {"p": "Quem usa a description?", "o": ["Os buscadores", "O monitor", "O teclado", "O CSS"], "a": 0, "x": "Os buscadores podem mostrá-la nos resultados."}, {"p": "Um bom title é...", "o": ["Vazio", "Curto e claro", "Uma página inteira", "Igual em todas as páginas"], "a": 1, "x": "Ele resume o assunto da página."}]},
+{t:"Ícone da aba",d:"link rel=icon",e:"💡",i:{b:["O pequeno ícone da aba, o favicon, é ligado no head com <link rel=\"icon\" href=\"icone.png\">. O atributo rel explica a relação do arquivo com a página."],c:"<link rel=\"icon\" href=\"icone.png\">"},q:[{"p": "Qual tag liga o favicon?", "o": ["<icon>", "<link>", "<img>", "<meta>"], "a": 1, "x": "link liga arquivos externos à página."}, {"p": "Para que serve o atributo rel?", "o": ["Dizer o tipo de relação do arquivo", "Mudar a cor", "Abrir uma nova aba", "Escolher o tamanho"], "a": 0, "x": "rel vem de relationship."}, {"p": "Onde aparece o favicon?", "o": ["Na aba do navegador", "No rodapé", "Dentro do p", "Em lugar nenhum"], "a": 0, "x": "É o iconezinho ao lado do título da aba."}]},
+{t:"Primeiro script",d:"A tag script",e:"🔒",i:{b:["A tag <\x73cript> coloca JavaScript na página. JavaScript faz a página reagir: calcular, mostrar mensagens e muito mais. Coloque no fim do body para a página carregar antes."],c:"<\x73cript>\n  alert(\"Oi!\");\n<\/script>"},q:[{"p": "Qual linguagem roda dentro de <\x73cript>?", "o": ["CSS", "JavaScript", "HTML", "SQL"], "a": 1, "x": "A tag script serve para JavaScript."}, {"p": "Qual atributo carrega um arquivo .js externo?", "o": ["src", "href", "link", "file"], "a": 0, "x": "script src=\"app.js\" carrega o arquivo."}, {"p": "O que o alert faz?", "o": ["Mostra uma janela com mensagem", "Cria um link", "Pinta a página", "Apaga o site"], "a": 0, "x": "alert abre uma janelinha de aviso."}]},
+{t:"Cabeçalho da tabela",d:"thead, tbody e tfoot",e:"👋",i:{b:["Para organizar tabelas grandes, divida em <thead> (cabeçalho), <tbody> (corpo) e <tfoot> (rodapé). O <caption> dá um título à tabela."],c:"<table>\n  <caption>Notas</caption>\n  <thead><tr><th>Nome</th></tr></thead>\n  <tbody><tr><td>Ana</td></tr></tbody>\n</table>"},q:[{"p": "Qual tag dá um título à tabela?", "o": ["<title>", "<caption>", "<head>", "<legend>"], "a": 1, "x": "caption fica logo dentro do table."}, {"p": "Onde ficam as linhas de dados?", "o": ["thead", "tbody", "tfoot", "caption"], "a": 1, "x": "tbody guarda o corpo da tabela."}, {"p": "Qual tag é o rodapé da tabela?", "o": ["<tfoot>", "<foot>", "<tbottom>", "<end>"], "a": 0, "x": "tfoot guarda totais e resumos."}]},
+{t:"Células mescladas",d:"colspan e rowspan",e:"📦",i:{b:["colspan junta células na horizontal e rowspan junta células na vertical. O número diz quantas colunas ou linhas a célula ocupa."],c:"<td colspan=\"2\">Total</td>"},q:[{"p": "O que faz colspan=\"2\"?", "o": ["A célula ocupa 2 colunas", "A célula ocupa 2 linhas", "Duplica a tabela", "Cria 2 tabelas"], "a": 0, "x": "colspan estica a célula na horizontal."}, {"p": "Qual atributo junta células na vertical?", "o": ["colspan", "rowspan", "merge", "height"], "a": 1, "x": "rowspan junta linhas."}, {"p": "Quantas colunas esta célula ocupa?", "c": "<td colspan=\"3\">Soma</td>", "o": ["1", "2", "3", "4"], "a": 2, "x": "O valor de colspan é 3."}]},
+{t:"Bordas e espaço",d:"Tabelas com CSS",e:"🔁",i:{b:["As tabelas vêm sem bordas. Use CSS: border em table, th e td cria linhas, e border-collapse: collapse; junta as bordas vizinhas em uma só."],c:"table { border-collapse: collapse; }\nth, td { border: 1px solid gray; padding: 8px; }"},q:[{"p": "Qual propriedade junta as bordas?", "o": ["border-join", "border-collapse", "table-merge", "border-one"], "a": 1, "x": "collapse une as bordas vizinhas."}, {"p": "O que o padding faz nas células?", "o": ["Dá espaço interno", "Muda a cor", "Cria colunas", "Apaga a borda"], "a": 0, "x": "padding afasta o texto da borda."}, {"p": "Como estilizar th e td juntos?", "o": ["th, td { }", "th + td { }", "th.td { }", "th td { }"], "a": 0, "x": "A vírgula aplica a regra aos dois."}]},
+{t:"Figura e legenda",d:"figure e figcaption",e:"✓",i:{b:["<figure> agrupa uma imagem e <figcaption> escreve a legenda dela. Assim a legenda fica ligada à imagem."],c:"<figure>\n  <img src=\"praia.jpg\" alt=\"Praia\">\n  <figcaption>Praia de manhã</figcaption>\n</figure>"},q:[{"p": "Qual tag escreve a legenda?", "o": ["<caption>", "<figcaption>", "<legend>", "<label>"], "a": 1, "x": "figcaption fica dentro de figure."}, {"p": "Qual tag agrupa imagem e legenda?", "o": ["<figure>", "<group>", "<box>", "<picture>"], "a": 0, "x": "figure é o contêiner."}, {"p": "A legenda é ligada a...", "o": ["Uma imagem", "Um link", "Um vídeo", "Todo o site"], "a": 0, "x": "Normalmente a uma imagem."}]},
+{t:"Tamanho da imagem",d:"width e height",e:"💡",i:{b:["width e height definem o tamanho da imagem. Informar os dois evita que a página \"pule\" enquanto a imagem carrega. Em CSS, max-width: 100% impede que passe da tela."],c:"<img src=\"foto.jpg\" alt=\"Foto\" width=\"300\" height=\"200\">"},q:[{"p": "Qual atributo define a largura?", "o": ["size", "width", "wide", "w"], "a": 1, "x": "width é a largura."}, {"p": "Para a imagem nunca passar da tela, use...", "o": ["max-width: 100%;", "min-size: 0;", "overflow: none;", "fit: screen;"], "a": 0, "x": "Ela encolhe se a tela for pequena."}, {"p": "Por que informar width e height?", "o": ["Evita que a página pule ao carregar", "Muda a cor", "Cria um link", "Gira a imagem"], "a": 0, "x": "O navegador reserva o espaço antes."}]},
+{t:"Imagens por tela",d:"A tag picture",e:"🔒",i:{b:["<picture> deixa o navegador escolher a melhor imagem, com várias <source> e um <img> de reserva no fim. Serve para telas diferentes ou formatos modernos."],c:"<picture>\n  <source srcset=\"foto.webp\" type=\"image/webp\">\n  <img src=\"foto.jpg\" alt=\"Foto\">\n</picture>"},q:[{"p": "Qual tag deixa escolher entre várias imagens?", "o": ["<picture>", "<gallery>", "<album>", "<image>"], "a": 0, "x": "picture usa várias source."}, {"p": "O que sempre deve ficar dentro do picture?", "o": ["Um img", "Um video", "Um h1", "Um form"], "a": 0, "x": "O img é a imagem de reserva."}, {"p": "Qual atributo de source lista a imagem?", "o": ["srcset", "href", "file", "path"], "a": 0, "x": "srcset indica as imagens candidatas."}]},
+{t:"Artigo e lateral",d:"article e aside",e:"👋",i:{b:["<article> é um conteúdo que faz sentido sozinho, como uma notícia. <aside> é conteúdo ao lado, como dicas e anúncios."],c:"<article>\n  <h2>Notícia</h2>\n  <p>Texto...</p>\n</article>\n<aside>Dica extra</aside>"},q:[{"p": "Qual tag é uma notícia ou post completo?", "o": ["<aside>", "<article>", "<nav>", "<span>"], "a": 1, "x": "article se sustenta sozinho."}, {"p": "Qual tag guarda conteúdo lateral?", "o": ["<aside>", "<side>", "<left>", "<main>"], "a": 0, "x": "aside é um conteúdo à parte."}, {"p": "Um blog tem 5 posts. Cada post é um...", "o": ["article", "footer", "nav", "aside"], "a": 0, "x": "Cada post é um article."}]},
+{t:"Datas e contatos",d:"time e address",e:"📦",i:{b:["<time> marca datas e horas, e o atributo datetime dá o valor no formato AAAA-MM-DD. <address> guarda as informações de contato."],c:"<time datetime=\"2026-12-01\">1 de dezembro</time>\n<address>contato@site.com</address>"},q:[{"p": "Qual tag marca uma data?", "o": ["<date>", "<time>", "<day>", "<when>"], "a": 1, "x": "time ajuda máquinas a entender datas."}, {"p": "Em que formato vai o datetime?", "o": ["AAAA-MM-DD", "DD/MM/AAAA", "MM-DD", "Qualquer texto"], "a": 0, "x": "O formato padrão é ano-mês-dia."}, {"p": "Qual tag guarda contatos?", "o": ["<contact>", "<address>", "<info>", "<mail>"], "a": 1, "x": "address é para contato do autor."}]},
+{t:"Revisão de semântica",d:"Escolha a tag certa",e:"🔁",i:{b:["Escolher a tag pelo significado, e não pela aparência, ajuda leitores de tela e buscadores. A aparência você resolve com CSS."],c:"<header>...</header>\n<main>...</main>\n<footer>...</footer>"},q:[{"p": "Para o menu principal, use...", "o": ["<nav>", "<div>", "<aside>", "<span>"], "a": 0, "x": "nav indica navegação."}, {"p": "Para o título principal da página, use...", "o": ["<h1>", "<big>", "<header>", "<top>"], "a": 0, "x": "h1 é o título principal."}, {"p": "A aparência (cor, tamanho) deve ser feita com...", "o": ["CSS", "Mais tags", "Imagens", "Tabelas"], "a": 0, "x": "HTML dá significado, CSS dá aparência."}]},
+{t:"Cores",d:"nomes, hex e rgb",e:"✓",i:{b:["Uma cor pode ser um nome (red), um código hexadecimal (#ff0000) ou rgb(255, 0, 0). rgb mistura vermelho, verde e azul de 0 a 255."],c:"p { color: #2f6fe4; }\nh1 { color: rgb(255, 0, 0); }"},q:[{"p": "Qual é um código hexadecimal?", "o": ["#ff0000", "ff0000%", "red()", "#red"], "a": 0, "x": "Hex começa com # e tem 6 dígitos."}, {"p": "O que rgb(0, 0, 255) mostra?", "o": ["Azul", "Vermelho", "Verde", "Preto"], "a": 0, "x": "O terceiro valor é o azul."}, {"p": "rgb mistura quais cores?", "o": ["Vermelho, verde e azul", "Preto e branco", "Amarelo e roxo", "Só azul"], "a": 0, "x": "RGB é red, green, blue."}]},
+{t:"Fontes",d:"font-family e peso",e:"💡",i:{b:["font-family escolhe a fonte, com alternativas separadas por vírgula. font-weight: bold deixa em negrito e font-style: italic deixa em itálico."],c:"body { font-family: Arial, sans-serif; }\nh1 { font-weight: bold; }"},q:[{"p": "Qual propriedade escolhe a fonte?", "o": ["font-family", "font-name", "text-font", "type"], "a": 0, "x": "family quer dizer família de fontes."}, {"p": "Por que listar mais de uma fonte?", "o": ["Se a primeira faltar, usa a próxima", "Para misturar todas", "Para colorir", "Para animar"], "a": 0, "x": "A segunda fonte é a reserva."}, {"p": "Qual propriedade deixa em itálico?", "o": ["font-style: italic;", "font-tilt: on;", "text: italic;", "slant: yes;"], "a": 0, "x": "font-style controla o estilo."}]},
+{t:"Alinhar texto",d:"text-align e decoração",e:"🔒",i:{b:["text-align alinha o texto (left, center, right). text-decoration: none tira o sublinhado dos links, e line-height muda o espaço entre as linhas."],c:"a { text-decoration: none; }\nh1 { text-align: center; }"},q:[{"p": "Como centralizar um título?", "o": ["text-align: center;", "align: middle;", "center: yes;", "text: center;"], "a": 0, "x": "text-align alinha o texto."}, {"p": "Como tirar o sublinhado de um link?", "o": ["text-decoration: none;", "underline: off;", "border: none;", "link: plain;"], "a": 0, "x": "decoration controla sublinhado e riscos."}, {"p": "O que faz line-height?", "o": ["Muda o espaço entre linhas", "Muda a cor", "Muda a fonte", "Cria bordas"], "a": 0, "x": "É a altura da linha."}]},
+{t:"Unidades",d:"px, %, em e rem",e:"👋",i:{b:["px é fixo. % é proporcional ao elemento pai. em e rem são relativos ao tamanho da fonte, e rem usa o tamanho da raiz da página."],c:"p { font-size: 1.2rem; }\n.caixa { width: 50%; }"},q:[{"p": "Qual unidade é proporcional ao pai?", "o": ["%", "px", "pt", "cm"], "a": 0, "x": "% depende do elemento pai."}, {"p": "Qual unidade é fixa?", "o": ["px", "%", "rem", "vw"], "a": 0, "x": "px não muda com o contexto."}, {"p": "Quanto vale width: 50% de um pai de 400px?", "o": ["100px", "200px", "50px", "400px"], "a": 1, "x": "50% de 400 é 200."}]},
+{t:"Largura e altura",d:"width, height e max-width",e:"📦",i:{b:["width e height definem o tamanho de uma caixa. max-width limita a largura máxima, o que é útil para textos legíveis e imagens."],c:"article { max-width: 600px; margin: auto; }"},q:[{"p": "Qual propriedade limita a largura máxima?", "o": ["max-width", "limit-width", "top-width", "wide-max"], "a": 0, "x": "max-width impede de passar do valor."}, {"p": "O que margin: auto faz com largura definida?", "o": ["Centraliza na horizontal", "Apaga a caixa", "Aumenta a fonte", "Cria borda"], "a": 0, "x": "As margens laterais dividem o espaço."}, {"p": "Qual propriedade define a altura?", "o": ["height", "tall", "size-y", "up"], "a": 0, "x": "height é a altura."}]},
+{t:"Viewport",d:"vw, vh e tela cheia",e:"🔁",i:{b:["vw é 1% da largura da tela e vh é 1% da altura. height: 100vh faz um elemento ocupar a altura toda da tela."],c:"header { height: 100vh; }"},q:[{"p": "O que é 1vh?", "o": ["1% da altura da tela", "1 pixel", "1 linha", "1% da largura"], "a": 0, "x": "vh vem de viewport height."}, {"p": "Qual valor ocupa a largura toda da tela?", "o": ["100vw", "100vh", "100px", "100em"], "a": 0, "x": "vw é a largura da viewport."}, {"p": "height: 100vh faz o elemento...", "o": ["Ocupar a altura da tela", "Sumir", "Ficar com 100px", "Virar um link"], "a": 0, "x": "Altura total da janela."}]},
+{t:"Mostrar e esconder",d:"display",e:"✓",i:{b:["display muda como o elemento se comporta: block (bloco), inline (em linha), inline-block e none, que esconde o elemento sem ocupar espaço."],c:".oculto { display: none; }"},q:[{"p": "Qual valor esconde o elemento?", "o": ["display: none;", "display: hidden;", "show: no;", "display: off;"], "a": 0, "x": "none remove o elemento da tela."}, {"p": "O que é um elemento block?", "o": ["Ocupa a linha inteira", "Fica sempre escondido", "Não tem altura", "Só tem borda"], "a": 0, "x": "block quebra a linha antes e depois."}, {"p": "Qual valor deixa na linha, mas aceita largura?", "o": ["inline-block", "block", "none", "flex-none"], "a": 0, "x": "inline-block mistura os dois."}]},
+{t:"Posição",d:"relative e absolute",e:"💡",i:{b:["position: relative mantém o elemento no lugar e permite deslocá-lo. position: absolute tira o elemento do fluxo e o posiciona em relação ao pai com position."],c:"caixa { position: relative; }\n.selo { position: absolute; top: 0; right: 0; }"},q:[{"p": "Qual valor posiciona em relação ao pai?", "o": ["absolute", "static", "normal", "float"], "a": 0, "x": "absolute usa o ancestral posicionado."}, {"p": "Quais propriedades movem um elemento posicionado?", "o": ["top e left", "size e color", "font e line", "gap e flex"], "a": 0, "x": "top, right, bottom e left."}, {"p": "position: relative...", "o": ["Mantém o lugar original", "Remove do HTML", "Esconde", "Aumenta"], "a": 0, "x": "Ele continua ocupando o espaço original."}]},
+{t:"Camadas",d:"z-index e fixed",e:"🔒",i:{b:["z-index decide quem fica por cima: maior número, mais na frente (só em elementos posicionados). position: fixed gruda o elemento na tela, mesmo ao rolar."],c:"nav { position: fixed; top: 0; z-index: 10; }"},q:[{"p": "Qual propriedade controla quem fica na frente?", "o": ["z-index", "layer", "depth", "front"], "a": 0, "x": "z-index é o eixo da profundidade."}, {"p": "position: fixed faz o elemento...", "o": ["Ficar grudado na tela", "Sumir", "Girar", "Mudar de cor"], "a": 0, "x": "Ele não rola com a página."}, {"p": "Entre z-index 1 e 5, quem fica por cima?", "o": ["5", "1", "Os dois", "Nenhum"], "a": 0, "x": "O maior número fica na frente."}]},
+{t:"Imagem de fundo",d:"background-image",e:"👋",i:{b:["background-image coloca uma imagem de fundo com url(). background-size: cover cobre toda a caixa e background-repeat: no-repeat evita repetição."],c:"header {\n  background-image: url(\"capa.jpg\");\n  background-size: cover;\n}"},q:[{"p": "Qual função aponta o arquivo da imagem de fundo?", "o": ["url()", "src()", "file()", "link()"], "a": 0, "x": "background-image: url(\"arquivo\")."}, {"p": "O que faz background-size: cover?", "o": ["Cobre toda a caixa", "Repete a imagem", "Gira", "Apaga"], "a": 0, "x": "cover preenche o espaço todo."}, {"p": "Qual propriedade evita repetir a imagem?", "o": ["background-repeat: no-repeat;", "background-stop: on;", "image: single;", "repeat: off;"], "a": 0, "x": "no-repeat mostra só uma vez."}]},
+{t:"Cantos redondos",d:"border-radius",e:"📦",i:{b:["border-radius arredonda os cantos de uma caixa. Com 50% em uma caixa quadrada, ela vira um círculo."],c:"img { border-radius: 50%; }\n.botao { border-radius: 12px; }"},q:[{"p": "Qual propriedade arredonda os cantos?", "o": ["border-radius", "corner", "round", "border-curve"], "a": 0, "x": "radius quer dizer raio."}, {"p": "Uma imagem quadrada com 50% vira...", "o": ["Um círculo", "Um triângulo", "Um quadrado", "Invisível"], "a": 0, "x": "50% arredonda totalmente."}, {"p": "Qual valor deixa cantos levemente redondos?", "o": ["8px", "0", "none", "100%"], "a": 0, "x": "Valores pequenos arredondam pouco."}]},
+{t:"Sombras",d:"box-shadow",e:"🔁",i:{b:["box-shadow cria sombra: deslocamento horizontal, vertical, desfoque e cor. Sombras suaves dão a sensação de profundidade."],c:".cartao { box-shadow: 0 4px 12px rgba(0,0,0,.2); }"},q:[{"p": "Qual propriedade cria sombra na caixa?", "o": ["box-shadow", "shadow", "box-light", "drop"], "a": 0, "x": "box-shadow desenha a sombra."}, {"p": "Em box-shadow: 2px 4px 8px black, o 8px é...", "o": ["O desfoque", "A cor", "A largura", "A altura"], "a": 0, "x": "O terceiro valor é o blur."}, {"p": "rgba(0,0,0,.2) é uma cor...", "o": ["Preta e transparente", "Branca", "Azul sólida", "Vermelha"], "a": 0, "x": "O .2 é a opacidade."}]},
+{t:"Passar o mouse",d:"hover",e:"✓",i:{b:["A pseudoclasse :hover aplica um estilo quando o mouse passa por cima. É muito usada em botões e links."],c:"button:hover {\n  background-color: navy;\n}"},q:[{"p": "Qual seletor age ao passar o mouse?", "o": [":hover", ":mouse", ":over", ":touch"], "a": 0, "x": ":hover vale enquanto o mouse está em cima."}, {"p": "Quando o estilo de :hover deixa de valer?", "o": ["Quando o mouse sai", "Nunca", "Ao recarregar", "Ao clicar"], "a": 0, "x": "Só enquanto o mouse está sobre o elemento."}, {"p": "Em a:hover, o que é escolhido?", "o": ["Links com o mouse em cima", "Todos os links", "Links visitados", "Imagens"], "a": 0, "x": "Só o link sob o mouse."}]},
+{t:"Transições",d:"transition",e:"💡",i:{b:["transition faz a mudança de um estilo acontecer de forma suave, em vez de instantânea. Você informa a propriedade e a duração."],c:"button { transition: background-color .3s; }"},q:[{"p": "Para que serve transition?", "o": ["Suavizar mudanças de estilo", "Mudar a fonte", "Criar links", "Esconder"], "a": 0, "x": "Ela anima a mudança entre dois estados."}, {"p": "Qual unidade de tempo é usada?", "o": ["s ou ms", "px", "em", "%"], "a": 0, "x": "Segundos ou milissegundos."}, {"p": "Com transition, a mudança de :hover...", "o": ["Fica gradual", "Fica instantânea", "Não acontece", "Dura para sempre"], "a": 0, "x": "A transição dura o tempo indicado."}]},
+{t:"Cursor e foco",d:"cursor e :focus",e:"🔒",i:{b:["cursor: pointer mostra a mãozinha, indicando clique. :focus estiliza o campo que está selecionado, o que ajuda quem navega com o teclado. Não remova o contorno sem criar outro."],c:"button { cursor: pointer; }\ninput:focus { outline: 2px solid blue; }"},q:[{"p": "Qual cursor indica algo clicável?", "o": ["pointer", "click", "hand-on", "arrow"], "a": 0, "x": "pointer é a mãozinha."}, {"p": "Quando vale :focus?", "o": ["Quando o campo está selecionado", "Quando o mouse passa", "Quando carrega", "Nunca"], "a": 0, "x": "É o elemento com o foco do teclado."}, {"p": "Por que manter um contorno no foco?", "o": ["Ajuda quem usa o teclado", "Deixa mais bonito", "Acelera", "Não serve"], "a": 0, "x": "Mostra onde o usuário está."}]},
+{t:"Primeira grade",d:"display: grid",e:"👋",i:{b:["display: grid cria uma grade com linhas e colunas. grid-template-columns define as colunas: repeat(3, 1fr) cria 3 colunas iguais. 1fr é uma fração do espaço livre."],c:".galeria {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 10px;\n}"},q:[{"p": "Quantas colunas cria repeat(3, 1fr)?", "o": ["3", "1", "6", "Depende"], "a": 0, "x": "O primeiro valor é a quantidade."}, {"p": "O que é 1fr?", "o": ["Uma fração do espaço livre", "1 pixel", "Uma fonte", "Uma borda"], "a": 0, "x": "fr vem de fraction."}, {"p": "Qual propriedade ativa a grade?", "o": ["display: grid;", "grid: on;", "layout: grid;", "table: grid;"], "a": 0, "x": "display: grid transforma em contêiner grid."}]},
+{t:"Grade avançada",d:"Áreas e span",e:"📦",i:{b:["grid-column: span 2 faz um item ocupar duas colunas. grid-template-columns: 200px 1fr cria uma coluna fixa e outra flexível, perfeito para menu lateral e conteúdo."],c:".destaque { grid-column: span 2; }"},q:[{"p": "O que faz grid-column: span 2?", "o": ["O item ocupa 2 colunas", "Duplica o item", "Cria 2 linhas", "Esconde"], "a": 0, "x": "span estica o item."}, {"p": "Em 200px 1fr, a segunda coluna...", "o": ["Ocupa o espaço que sobrar", "Tem 1px", "É fixa", "Some"], "a": 0, "x": "1fr usa o resto."}, {"p": "Grid é melhor que flex para...", "o": ["Linhas e colunas ao mesmo tempo", "Só uma linha", "Mudar fonte", "Criar links"], "a": 0, "x": "Grid trabalha em duas dimensões."}]},
+{t:"Flex x Grid",d:"Qual usar?",e:"🔁",i:{b:["Flexbox organiza em uma direção (linha ou coluna), ideal para menus. Grid organiza em duas direções, ideal para o layout geral da página. Eles podem ser usados juntos."],c:"nav { display: flex; }\nmain { display: grid; }"},q:[{"p": "Qual é ideal para um menu em linha?", "o": ["Flexbox", "Grid", "Table", "Float"], "a": 0, "x": "Menu é uma única direção."}, {"p": "Qual é ideal para a galeria 3x3?", "o": ["Grid", "Flexbox", "display: none", "br"], "a": 0, "x": "Linhas e colunas juntas."}, {"p": "Flex e grid podem ser usados juntos?", "o": ["Sim", "Não", "Só no body", "Só em tabelas"], "a": 0, "x": "Um contêiner grid pode ter filhos flex."}]},
+{t:"Tela do celular",d:"meta viewport",e:"✓",i:{b:["Para a página funcionar bem no celular, use <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">. Sem ela, o celular mostra a página como se fosse uma tela de computador, bem pequena."],c:"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"},q:[{"p": "Onde fica a meta viewport?", "o": ["No head", "No footer", "Dentro do p", "Dentro do CSS"], "a": 0, "x": "Metadados ficam no head."}, {"p": "Sem a viewport, no celular...", "o": ["A página aparece minúscula", "Nada muda", "O site some", "A cor muda"], "a": 0, "x": "O celular simula uma tela grande."}, {"p": "width=device-width significa...", "o": ["Usar a largura real do aparelho", "Largura 0", "Largura de 100px", "Altura da tela"], "a": 0, "x": "A largura segue o aparelho."}]},
+{t:"Media queries",d:"@media",e:"💡",i:{b:["@media aplica estilos só quando uma condição é verdadeira, como a largura da tela. É o coração do design responsivo."],c:"@media (max-width: 600px) {\n  nav { display: none; }\n}"},q:[{"p": "O que faz @media (max-width: 600px)?", "o": ["Aplica estilos em telas de até 600px", "Só em telas maiores", "Só no PC", "Nunca"], "a": 0, "x": "max-width é o limite máximo."}, {"p": "Design responsivo é...", "o": ["Se adaptar a vários tamanhos de tela", "Usar só uma cor", "Evitar imagens", "Usar tabelas"], "a": 0, "x": "O site se ajusta ao aparelho."}, {"p": "Onde se escreve uma media query?", "o": ["No CSS", "No title", "No alt", "No href"], "a": 0, "x": "Ela faz parte do CSS."}]},
+{t:"Fluido",d:"Imagens e textos flexíveis",e:"🔒",i:{b:["Use % e max-width em vez de larguras fixas. Para imagens, img { max-width: 100%; height: auto; } faz a imagem encolher mantendo a proporção."],c:"img { max-width: 100%; height: auto; }"},q:[{"p": "Para manter a proporção da imagem, use...", "o": ["height: auto;", "height: 0;", "width: 0;", "ratio: 1;"], "a": 0, "x": "auto calcula a altura sozinho."}, {"p": "Por que evitar larguras fixas em px grandes?", "o": ["Estouram em telas pequenas", "Ficam lentas", "Mudam a cor", "São proibidas"], "a": 0, "x": "O layout pode ultrapassar a tela."}, {"p": "Qual abordagem é mais flexível?", "o": ["Usar %, rem e max-width", "Só px", "Só tabelas", "Só imagens"], "a": 0, "x": "Unidades relativas se adaptam."}]},
+{t:"Agrupar campos",d:"fieldset e legend",e:"👋",i:{b:["<fieldset> agrupa campos relacionados e <legend> dá um título ao grupo. Ajuda a organizar formulários grandes e melhora a acessibilidade."],c:"<fieldset>\n  <legend>Contato</legend>\n  <input type=\"email\">\n</fieldset>"},q:[{"p": "Qual tag agrupa campos?", "o": ["<fieldset>", "<group>", "<box>", "<set>"], "a": 0, "x": "fieldset desenha uma caixa em volta."}, {"p": "Qual tag dá título ao grupo?", "o": ["<legend>", "<caption>", "<title>", "<h1>"], "a": 0, "x": "legend fica dentro do fieldset."}, {"p": "Para que serve agrupar?", "o": ["Organizar e ajudar a acessibilidade", "Mudar a cor", "Enviar mais rápido", "Criar links"], "a": 0, "x": "Quem usa leitor de tela entende o grupo."}]},
+{t:"Tipos de campo",d:"number, date e range",e:"📦",i:{b:["type=\"number\" aceita números, type=\"date\" mostra um calendário e type=\"range\" cria uma barrinha deslizante. min, max e step limitam os valores."],c:"<input type=\"number\" min=\"1\" max=\"10\">\n<input type=\"date\">"},q:[{"p": "Qual type mostra um calendário?", "o": ["date", "calendar", "time", "day"], "a": 0, "x": "date abre o seletor de data."}, {"p": "Qual atributo define o valor mínimo?", "o": ["min", "low", "start", "from"], "a": 0, "x": "min e max limitam o campo."}, {"p": "Qual type cria uma barrinha deslizante?", "o": ["range", "slider", "bar", "scroll"], "a": 0, "x": "range permite arrastar um valor."}]},
+{t:"Enviar dados",d:"action e method",e:"🔁",i:{b:["No <form>, action diz para onde os dados vão e method diz como: get coloca os dados na URL e post os envia escondidos. O atributo name de cada campo dá nome ao dado."],c:"<form action=\"/enviar\" method=\"post\">\n  <input name=\"nome\">\n</form>"},q:[{"p": "Qual atributo diz para onde enviar?", "o": ["action", "goto", "send", "to"], "a": 0, "x": "action é o destino."}, {"p": "Qual method não mostra os dados na URL?", "o": ["post", "get", "show", "hide"], "a": 0, "x": "post envia no corpo da requisição."}, {"p": "Por que cada campo precisa de name?", "o": ["Para o dado ser enviado com um nome", "Para ficar azul", "Para criar links", "Para esconder"], "a": 0, "x": "Sem name o campo não é enviado."}]},
+{t:"Texto para leitores",d:"aria-label",e:"✓",i:{b:["Leitores de tela leem o texto da página. Quando um botão só tem ícone, aria-label dá um nome a ele: <button aria-label=\"Fechar\">X</button>."],c:"<button aria-label=\"Fechar\">X</button>"},q:[{"p": "Para que serve aria-label?", "o": ["Dar um nome acessível ao elemento", "Mudar a cor", "Criar um link", "Esconder"], "a": 0, "x": "Leitores de tela leem esse nome."}, {"p": "Quando usar aria-label?", "o": ["Em botões só com ícone", "Em todo parágrafo", "Em todo o CSS", "Nunca"], "a": 0, "x": "Quando não há texto visível."}, {"p": "O que lêem os leitores de tela?", "o": ["O texto e os nomes acessíveis", "Só as cores", "Só os vídeos", "O CSS"], "a": 0, "x": "Eles vocalizam o conteúdo."}]},
+{t:"Teclado",d:"tabindex e ordem",e:"💡",i:{b:["Muitas pessoas navegam só com o teclado (tecla Tab). Links, botões e campos já funcionam. tabindex=\"0\" inclui um elemento na ordem. A ordem segue a do HTML, então escreva na ordem lógica."],c:"<div tabindex=\"0\">Foco aqui</div>"},q:[{"p": "Qual tecla percorre os elementos?", "o": ["Tab", "Esc", "Shift sozinha", "F5"], "a": 0, "x": "Tab avança para o próximo elemento."}, {"p": "A ordem do Tab segue...", "o": ["A ordem do HTML", "A cor", "O tamanho", "O CSS sempre"], "a": 0, "x": "Por isso a ordem do HTML importa."}, {"p": "tabindex=\"0\" faz o elemento...", "o": ["Entrar na ordem do Tab", "Sumir", "Virar botão automaticamente", "Ficar azul"], "a": 0, "x": "Ele passa a receber foco."}]},
+{t:"Contraste",d:"Cores legíveis",e:"🔒",i:{b:["O texto precisa de bom contraste com o fundo. Texto cinza-claro em fundo branco cansa a vista e é ilegível para muitos. Nunca use só a cor para passar uma informação."],c:"p { color: #111; background: #fff; }"},q:[{"p": "Qual combinação tem bom contraste?", "o": ["Preto no branco", "Cinza claro no branco", "Amarelo no branco", "Azul claro no azul"], "a": 0, "x": "Cores bem diferentes em luminosidade."}, {"p": "Por que não usar só cor para informar?", "o": ["Quem não distingue cores perde a informação", "É proibido", "Quebra o CSS", "Fica lento"], "a": 0, "x": "Use também texto ou ícones."}, {"p": "Contraste ajuda...", "o": ["Todos a ler melhor", "Só no PC", "Só no celular", "Ninguém"], "a": 0, "x": "Boa legibilidade é para todos."}]},
+{t:"Montando uma página",d:"Juntando tudo",e:"👋",i:{b:["Uma página completa combina estrutura (header, main, footer), conteúdo (títulos, textos, imagens), estilo (CSS no head ou em arquivo) e ajustes para o celular (viewport e media queries)."],c:"<body>\n  <header><h1>Meu site</h1></header>\n  <main>...</main>\n  <footer>2026</footer>\n</body>"},q:[{"p": "Qual é a melhor estrutura de página?", "o": ["header, main e footer", "Só div", "Só p", "Só tabelas"], "a": 0, "x": "Tags semânticas organizam a página."}, {"p": "O CSS pode ficar...", "o": ["No head ou em um arquivo", "Só no body", "Só no footer", "Só em imagens"], "a": 0, "x": "Style no head ou link para arquivo."}, {"p": "Qual meta não pode faltar para o celular?", "o": ["viewport", "author", "robots", "refresh"], "a": 0, "x": "Ela ajusta a largura à tela."}]},
+{t:"Publicando",d:"Colocar no ar",e:"📦",i:{b:["Para publicar um site, você precisa de hospedagem: um servidor que guarda seus arquivos. A página inicial deve se chamar index.html. Serviços como GitHub Pages e Netlify têm planos gratuitos."],c:"index.html\nestilo.css\nimagens/"},q:[{"p": "Qual nome costuma ter a página inicial?", "o": ["index.html", "home.exe", "inicio.pdf", "main.css"], "a": 0, "x": "Servidores procuram index.html."}, {"p": "O que é hospedagem?", "o": ["Um servidor que guarda o site", "Um tipo de tag", "Um estilo", "Uma fonte"], "a": 0, "x": "É onde ficam os arquivos on-line."}, {"p": "Antes de publicar, convém...", "o": ["Testar em vários aparelhos", "Apagar o CSS", "Remover o alt", "Trocar o idioma"], "a": 0, "x": "Teste no celular e no computador."}]},
+{t:"Próximos passos",d:"JavaScript e além",e:"🔁",i:{b:["HTML estrutura, CSS decora e JavaScript dá vida. O próximo passo é aprender JavaScript: reagir a cliques, validar formulários e buscar dados. Depois, frameworks como React ajudam em projetos grandes."],c:"<button onclick=\"alert('Oi!')\">Clique</button>"},q:[{"p": "Qual linguagem dá comportamento às páginas?", "o": ["JavaScript", "HTML", "CSS", "XML"], "a": 0, "x": "JavaScript faz a página reagir."}, {"p": "O que o onclick faz?", "o": ["Roda código ao clicar", "Abre o CSS", "Muda a fonte", "Cria tabela"], "a": 0, "x": "É um evento de clique."}, {"p": "Resumo: HTML, CSS e JS fazem...", "o": ["Estrutura, estilo e comportamento", "Só texto", "Só imagens", "Nada"], "a": 0, "x": "As três linguagens da web."}]},
+];
+var S={xp:0,done:[],streak:0,last:"",days:[],ch:[],theme:"auto",snd:1,vib:1,goal:1,tdate:"",tc:0,st:{},chu:[],coins:0,extra:0,freeze:0};
+try{var r=localStorage.getItem("htmlq");if(r){S=Object.assign(S,JSON.parse(r))}}catch(e){}
+function save(){try{localStorage.setItem("htmlq",JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+var app=document.getElementById("app"),Q=null;
+function I(p,s,c){return "<svg class='ic "+(c||"")+"' viewBox='0 0 24 24' "+(s?"fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'":"fill='currentColor'")+" aria-hidden='true'>"+p+"</svg>"}
+function MASC(m){
+var s=m==="sad",ch=m==="cheer",ay=ch?4:7,e=ch?"<rect x='7' y='7' width='4' height='1'/><rect x='13' y='7' width='4' height='1'/>":"<rect class='ey' x='8' y='"+(s?6:5)+"' width='2' height='3'/><rect class='ey' x='14' y='"+(s?6:5)+"' width='2' height='3'/>"+(s?"<rect x='8' y='9' width='1' height='2' fill='#F0C9B8'/>":"");
+return "<svg class='mas "+m+"' viewBox='0 0 24 17' shape-rendering='crispEdges' aria-hidden='true'><g fill='#D97757'><rect x='5' y='3' width='14' height='8'/><rect class='al' x='2' y='"+ay+"' width='3' height='2'/><rect class='rr' x='19' y='"+ay+"' width='3' height='2'/><rect x='6' y='11' width='2' height='4'/><rect x='9' y='11' width='2' height='4'/><rect x='13' y='11' width='2' height='4'/><rect x='16' y='11' width='2' height='4'/></g><g fill='#2B2622'>"+e+"</g></svg>"}
+function MASCold(m){var r="";for(var a=0;a<12;a++){r+="<line x1='0' y1='-24' x2='0' y2='-"+(a%2?36:46)+"' transform='rotate("+a*30+")'/>"}
+return "<svg class='mas' viewBox='-50 -50 100 100' aria-hidden='true'><g stroke='#D97757' stroke-width='9' stroke-linecap='round'>"+r+"</g><circle r='30' fill='#D97757'/><g fill='#2B2622'><ellipse cx='-10' cy='-4' rx='3.6' ry='5'/><ellipse cx='10' cy='-4' rx='3.6' ry='5'/></g><path d='"+(m==="sad"?"M-9 15q9-8 18 0":"M-9 8q9 9 18 0")+"' fill='none' stroke='#2B2622' stroke-width='3' stroke-linecap='round'/></svg>"}
+var HEART=I("<path d='M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z'/>",0,"ht");
+var MAP={"🔥":I("<path d='M12 2.5c.6 3 4.5 5.2 4.5 10.2a4.5 4.5 0 0 1-9 0c0-1.9.9-3.2 2-4.2.1 1.6.8 2.5 1.7 2.8C11 8.6 10.7 5.4 12 2.5z'/>",0,"fl"),"⭐":I("<path d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/>",0,"sp"),"💡":I("<path d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'/>",1),"🔒":I("<rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/>",1),"✓":I("<path d='M5 12.5l4.5 4.5L19 7.5'/>",1),"✕":I("<path d='M6 6l12 12M18 6L6 18'/>",1),"👋":I("<path d='M5 7l5 5-5 5M13 17h6'/>",1),"📦":I("<path d='M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9'/>",1),"🔁":I("<path d='M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5'/>",1),"🎉":MASC("cheer"),"💔":MASC("sad")};
+function sk(v){return v.replace(/❤\ufe0f?|🔥|⭐|💡|🔒|🎉|💔|👋|📦|🔁|✓|✕/g,function(m){return m.charAt(0)==="❤"?HEART:MAP[m]})}
+var _ih=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
+Object.defineProperty(app,"innerHTML",{set:function(v){_ih.set.call(this,sk(v))},get:function(){return _ih.get.call(this)}});
+function chips(){return '<div class="chip" title="Sequência">🔥 '+S.streak+'</div><div class="chip" title="Pontos">⭐ '+S.xp+'</div>'}
+function ds(n){var d=new Date(Date.now()-n*864e5),m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function isDone(i){return S.done.indexOf("L"+i)>-1}
+var UNITS=[{t:"Unidade 1",d:"Primeiros passos",l:[0,1,2],c:"#D97757",k:"#B8593A"},{t:"Unidade 2",d:"Listas e estrutura",l:[3,4,5],c:"#E08A3C",k:"#B8651A"},{t:"Unidade 3",d:"Tabelas e mídia",l:[6,7,8],c:"#C9573D",k:"#9E3E28"},{t:"Unidade 4",d:"Links e CSS",l:[9,10,11],c:"#D97757",k:"#B8593A"},{t:"Unidade 5",d:"Caixa e flexbox",l:[12,13,14],c:"#E08A3C",k:"#B8651A"},{t:"Unidade 6",d:"Blocos e boas práticas",l:[15,16,17],c:"#C9573D",k:"#9E3E28"},{t:"Unidade 7",d:"Dentro do head",l:[18,19,20],c:"#D97757",k:"#B8593A"},{t:"Unidade 8",d:"Tabelas avançadas",l:[21,22,23],c:"#E08A3C",k:"#B8651A"},{t:"Unidade 9",d:"Imagens",l:[24,25,26],c:"#C9573D",k:"#9E3E28"},{t:"Unidade 10",d:"Semântica",l:[27,28,29],c:"#D97757",k:"#B8593A"},{t:"Unidade 11",d:"Cores e fontes",l:[30,31,32],c:"#E08A3C",k:"#B8651A"},{t:"Unidade 12",d:"Unidades e tamanhos",l:[33,34,35],c:"#C9573D",k:"#9E3E28"},{t:"Unidade 13",d:"Display e posição",l:[36,37,38],c:"#D97757",k:"#B8593A"},{t:"Unidade 14",d:"Fundos e efeitos",l:[39,40,41],c:"#E08A3C",k:"#B8651A"},{t:"Unidade 15",d:"Interações",l:[42,43,44],c:"#C9573D",k:"#9E3E28"},{t:"Unidade 16",d:"CSS Grid",l:[45,46,47],c:"#D97757",k:"#B8593A"},{t:"Unidade 17",d:"Responsivo",l:[48,49,50],c:"#E08A3C",k:"#B8651A"},{t:"Unidade 18",d:"Formulários avançados",l:[51,52,53],c:"#C9573D",k:"#9E3E28"},{t:"Unidade 19",d:"Acessibilidade",l:[54,55,56],c:"#D97757",k:"#B8593A"},{t:"Unidade 20",d:"Projeto final",l:[57,58,59],c:"#E08A3C",k:"#B8651A"}];
+var OFF=[0,50,76,50,0,-50,-76,-50];
+var T="path",RS=false,CH0="<svg class='chest' viewBox='0 0 64 56' aria-hidden='true'><path d='M6 22v-6A10 10 0 0 1 16 6h32a10 10 0 0 1 10 10v6z' fill='var(--cl)'/><rect x='6' y='22' width='52' height='30' rx='5' fill='var(--cb)'/><rect x='26' y='25' width='12' height='14' rx='3' fill='var(--ck)'/></svg>";
+function upct(u){var t=0,d=0;u.l.forEach(function(li){[0].forEach(function(p){t++;if(isDone(li,p))d++})});return Math.round(d/t*100)}
+function lnk(a,b){var s="<div class='link'>";for(var f=1;f<4;f++)s+="<i style='left:calc(50% + "+(a+(b-a)*f/4)+"px);top:"+(f*25)+"%'></i>";return s+"</div>"}
+function upd(){var hd=document.querySelector(".hd"),us=document.querySelectorAll(".unit");if(!hd||!us.length)return;var u=us[0],y=hd.getBoundingClientRect().bottom+40;us.forEach(function(e){if(e.getBoundingClientRect().top<y)u=e});var b=document.getElementById("ban"),d=u.dataset;b.style.setProperty("--u",d.c);b.style.setProperty("--ud",d.k);b.querySelector("span").textContent=d.t;b.querySelector("b").textContent=d.d;var p=b.querySelector(".pr");p.style.setProperty("--p",d.p);p.querySelector("s").textContent=d.p+"%"}
+window.onscroll=upd;
+function nvh(t,ic,l){return "<button class='nv"+(T===t?" on":"")+"' data-t='"+t+"'>"+ic+"<span>"+l+"</span></button>"}
+function home(){
+  if(Q&&Q.iv){clearInterval(Q.iv);Q.iv=0}var on=S.last===ds(0),n=(on||S.last===ds(1)||(S.freeze>0&&S.last===ds(2)))?S.streak:0,tot=0,dn=0,h="";
+  UNITS.forEach(function(u){u.l.forEach(function(li){[0].forEach(function(p){tot++;if(isDone(li,p))dn++})})});
+  if(T==="path"){
+    var u0=UNITS[0];
+    h+="<div class='hd'><div class='sb'><span class='cpp'>HTML</span><span class='"+(on?"":"off")+"'>🔥 "+n+"</span><span>⭐ "+S.xp+"</span><span>🪙 "+S.coins+"</span><span>✓ "+dn+"/"+tot+"</span></div><div class='ban' id='ban' style='--u:"+u0.c+";--ud:"+u0.k+"'><div><span>"+esc(u0.t)+"</span><b>"+esc(u0.d)+"</b></div><div class='pr' style='--p:"+upct(u0)+"'><s>"+upct(u0)+"%</s></div></div></div>";
+    UNITS.forEach(function(u,ui){
+      h+="<div class='unit' data-t='"+esc(u.t)+"' data-d='"+esc(u.d)+"' data-c='"+u.c+"' data-k='"+u.k+"' data-p='"+upct(u)+"' style='--u:"+u.c+";--ud:"+u.k+"'>"+(ui?"<div class='dv'><i></i><em>"+esc(u.t)+": "+esc(u.d)+"</em><i></i></div>":"");
+      var j=0;
+      u.l.forEach(function(li){
+        [0,1].forEach(function(p){
+          if(p)return;var done=isDone(li,p),open=li===0||isDone(li-1),o=OFF[j%8],st=done?"done":(open?"cur":"lock");
+          if(j>0)h+=lnk(OFF[(j-1)%8],o);
+          h+="<div class='row' style='transform:translateX("+o+"px)'>"+(st==="cur"?ZAP+"<em class='go'>Começar</em><span class='pal "+(o>0?"l":"r")+"'>"+MASC("happy")+"</span>":"")+"<button class='node "+st+"' data-i='"+li+"' data-p='"+p+"'"+(open?"":" aria-disabled='true'")+" aria-label='"+esc(LESSONS[li].t)+", parte "+(p+1)+"'><span class='nb'></span><span class='nf'>"+(done?"✓":(open?LESSONS[li].e:"🔒"))+"</span></button></div>";
+          j++;
+        });
+        if(li===u.l[u.l.length-1]){var rd=u.l.every(function(x){return isDone(x)}),cl=S.chu.indexOf(ui)>-1,o2=OFF[j%8];
+        h+=lnk(OFF[(j-1)%8],o2)+"<div class='row' style='transform:translateX("+o2+"px)'>"+(rd&&!cl?"<em class='go'>+25 🪙</em>":"")+"<button class='cb "+(cl?"cl":(rd?"rd":"lk"))+"' data-c='"+ui+"' aria-label='Baú da unidade'"+(rd&&!cl?"":" aria-disabled='true'")+">"+CH0+"</button></div>";h+=chalRow(ui,j+1,u);j+=2}
+      });
+      h+="</div>";
+    });
+  }else if(T==="prac"){var pn=0;LESSONS.forEach(function(l,i){if(isDone(i))pn+=l.q.length});h+="<h1>Praticar</h1><div class='hero'>"+MASC("happy")+"<p>"+(pn?"Treino rápido com perguntas das lições que você já fez.":"Conclua uma lição para liberar o treino.")+"</p></div>"+(pn?"<button class='btn' id='pr'>Começar treino</button>":"")+guide();}else if(T==="streak"){
+    var wk="";
+    for(var d=6;d>=0;d--){var k=ds(d),a=S.days.indexOf(k)>-1||k===S.last;wk+="<div class='wd"+(a?" on":"")+(d===0?" today":"")+"'><span>"+"DSTQQSS".charAt(new Date(Date.now()-d*864e5).getDay())+"</span><i>"+(a?"🔥":"")+"</i></div>"}
+    h+="<h1>Sequência</h1><div class='hero'>"+MASC("happy")+"<p>"+(on?"Boa! Treino de hoje feito.":"Bora treinar HTML hoje?")+"</p></div><div class='streak'><div class='flame"+(on?"":" off")+"'>🔥</div><div><b>"+n+(n===1?" dia":" dias")+" seguidos</b><span>"+(on?"Volte amanhã para manter o fogo aceso.":"Faça uma lição hoje para "+(n>0?"manter":"acender")+" o fogo.")+"</span></div></div><div class='week'>"+wk+"</div>"+goalbar();
+  }else{
+    h+="<h1>Perfil</h1><div class='stats'><div class='stat'>⭐ "+S.xp+"</div><div class='stat'>🪙 "+S.coins+"</div><div class='stat'>✓ "+dn+"/"+tot+"</div></div>"+lvl()+shop()+medals()+opts()+"<button class='btn bad' id='rs'>"+(RS?"Toque de novo para zerar":"Zerar progresso")+"</button>";
+  }
+  h+="<nav class='nav'><div>"+nvh("path",I("<path d='M4 11l8-7 8 7M6 9.5V20h12V9.5'/>",1),"Trilha")+nvh("prac",I("<path d='M13 3L5 14h6l-1 7 8-11h-6z'/>",1),"Praticar")+nvh("streak",MAP["🔥"],"Sequência")+nvh("me",I("<circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/>",1),"Perfil")+"</div></nav>";
+  app.innerHTML=h;
+  app.querySelectorAll(".nv").forEach(function(b){b.onclick=function(){T=b.dataset.t;RS=false;home()}});
+  app.querySelectorAll(".node").forEach(function(b){b.onclick=function(e){e.stopPropagation();openPop(b)}});
+  app.querySelectorAll(".cb.lk").forEach(function(b){b.onclick=function(e){e.stopPropagation();lockPop(b)}});
+  app.querySelectorAll(".cb.rd").forEach(function(b){b.onclick=function(){b.classList.add("open");setTimeout(function(){S.coins+=25;S.xp+=15;S.chu.push(+b.dataset.c);save();home()},380)}});
+  app.querySelectorAll(".sg").forEach(function(b){b.onclick=function(){var v=b.dataset.v;S[b.dataset.k]=isNaN(v)?v:+v;save();theme();home()}});
+  app.querySelectorAll(".buy").forEach(function(b){b.onclick=function(){var k=b.dataset.b,c=k==="extra"?30:60;if(S.coins<c)return;S.coins-=c;S[k]++;save();home()}});
+  var pr=document.getElementById("pr");if(pr)pr.onclick=prac;
+  var rs=document.getElementById("rs");if(rs)rs.onclick=function(){if(!RS){RS=true;home()}else{S=Object.assign({},S,{xp:0,done:[],streak:0,last:"",days:[],ch:[],chu:[],coins:0,extra:0,freeze:0,tdate:"",tc:0,st:{}});save();RS=false;T="path";home()}};
+  if(T!=="path")window.scrollTo(0,0);
+  var c=app.querySelector(".node.cur");if(c)c.scrollIntoView({block:"center"});
+  upd();
+}
+function homeOld(){
+  var on=S.last===ds(0),n=(on||S.last===ds(1)||(S.freeze>0&&S.last===ds(2)))?S.streak:0,wk="";
+  for(var d=6;d>=0;d--){
+    var k=ds(d),a=S.days.indexOf(k)>-1||k===S.last;
+    wk+='<div class="wd'+(a?' on':'')+(d===0?' today':'')+'"><span>'+"DSTQQSS".charAt(new Date(Date.now()-d*864e5).getDay())+'</span><i>'+(a?'🔥':'')+'</i></div>';
+  }
+  var h='<div class="hero">'+MASC("happy")+'<p>'+(on?'Boa! Treino de hoje feito.':'Bora treinar HTML hoje?')+'</p></div><div class="streak"><div class="flame'+(on?'':' off')+'">🔥</div><div><b>'+n+(n===1?' dia':' dias')+' seguidos</b><span>'+(on?'Você já treinou hoje. Volte amanhã!':(n>0?'Faça uma lição hoje para manter o fogo aceso.':'Faça uma lição hoje para acender o fogo.'))+'</span></div><div class="chip">⭐ '+S.xp+'</div></div><div class="week">'+wk+'</div>';
+  UNITS.forEach(function(u){
+    h+='<div class="unit" style="--u:'+u.c+';--ud:'+u.k+'"><div class="ub"><b>'+esc(u.t)+'</b><span>'+esc(u.d)+'</span></div>';
+    var j=0;
+    u.l.forEach(function(li){[0,1].forEach(function(p){
+      var done=isDone(li,p),open=p===0?(li===0||isDone(li-1,1)):isDone(li,0),o=OFF[j%8],st=done?'done':(open?'cur':'lock');
+      if(j>0){var po=OFF[(j-1)%8];h+='<div class="link">';for(var f=1;f<4;f++){h+='<i style="left:calc(50% + '+(po+(o-po)*f/4)+'px);top:'+(f*25)+'%"></i>'}h+='</div>'}
+      h+='<div class="row" style="transform:translateX('+o+'px)">'+(st==='cur'?'<em class="go">Começar</em>':'')+'<button class="node '+st+'" data-i="'+li+'" data-p="'+p+'"'+(open?'':' disabled')+' aria-label="'+esc(LESSONS[li].t)+', parte '+(p+1)+'">'+(done?'✓':(open?LESSONS[li].e:'🔒'))+'</button></div>';
+      j++;
+    })});
+    h+='</div>';
+  });
+  app.innerHTML=h;
+  app.querySelectorAll(".node").forEach(function(b){b.onclick=function(){start(+b.dataset.i,+b.dataset.p)}});
+  var c=app.querySelector(".node.cur");if(c)c.scrollIntoView({block:"center"});
+}
+function oldHome(){
+  var h='<div class="top"><div></div><div style="display:flex;gap:8px">'+chips()+'</div></div><h1>HTML em lições</h1><p class="sub">Uma lição por dia já cria o hábito.</p><div class="path">';
+  LESSONS.forEach(function(l,i){
+    var done=S.done.indexOf(i)>-1,open=i===0||S.done.indexOf(i-1)>-1;
+    h+='<button class="lesson'+(done?' done':'')+'" data-i="'+i+'"'+(open?'':' disabled')+'><span class="badge" aria-hidden="true">'+(done?'✓':(open?l.e:'🔒'))+'</span><span><b>'+esc(l.t)+'</b><span>'+esc(l.d)+'</span></span></button>';
+  });
+  app.innerHTML=h+'</div>';
+  app.querySelectorAll(".lesson").forEach(function(b){b.onclick=function(){start(+b.dataset.i)}});
+}
+document.addEventListener("click",function(e){if(!e.target.closest(".pp")){var o=document.querySelector(".pp");if(o)o.remove()}});
+function openPop(b){b.classList.remove("tap");void b.offsetWidth;b.classList.add("tap");if(b.classList.contains("lock")){lockPop(b);return}if(b.classList.contains("ch")){chPop(b);return}
+  var old=document.querySelector(".pp"),i=+b.dataset.i,same=old&&+old.dataset.i===i;
+  if(old)old.remove();
+  if(same)return;
+  var row=b.parentNode;
+  row.insertAdjacentHTML("afterend","<div class='pp' data-i='"+i+"'><b>"+esc(LESSONS[i].t)+"</b><span>Lição "+(i+1)+" de "+LESSONS.length+"</span><button class='pgo' id='pgo'>"+(isDone(i)?"Praticar de novo":"Começar")+" +100 XP</button></div>");
+  var pp=row.nextSibling,pr=pp.getBoundingClientRect(),nr=b.getBoundingClientRect();
+  pp.style.setProperty("--ax",(nr.left+nr.width/2-pr.left)+"px");
+  document.getElementById("pgo").onclick=function(){start(i,0)};
+  pp.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function ask(){
+  if(document.getElementById("sh"))return;
+  var d=document.createElement("div");d.id="sh";d.className="sh";
+  d.innerHTML="<div class='scrim'></div><div class='sheet'><i class='grab'></i>"+MASC("sad")+"<p>Você vai perder todo o progresso desta lição.</p><button class='btn' id='keep'>Continuar aprendendo</button><button class='lose' id='lose'>Perder progresso</button></div>";
+  document.body.appendChild(d);
+  document.getElementById("keep").onclick=function(){d.remove()};
+  document.getElementById("lose").onclick=function(){d.remove();home()};
+  d.querySelector(".scrim").onclick=function(){d.remove()};
+}
+var AC;
+function beep(f,t){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t);o.stop(AC.currentTime+t)}catch(e){}}
+function theme(){var r=document.documentElement;if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme)}
+function conf(){for(var k=0;k<26;k++){var c=document.createElement("i");c.className="cf";c.style.left=Math.random()*100+"vw";c.style.background=["#D97757","#E8896A","#E08A3C","#E0A93C"][k%4];c.style.animationDelay=Math.random()*.6+"s";c.style.animationDuration=1.6+Math.random()*1.4+"s";c.addEventListener("animationend",function(){this.remove()});document.body.appendChild(c)}}
+function prac(){var pool=[];LESSONS.forEach(function(l,i){if(isDone(i))pool=pool.concat(l.q)});pool.sort(function(){return Math.random()-.5});var qs=pool.slice(0,10);Q={i:-1,p:0,qs:qs,n:0,total:qs.length,hearts:5,sel:-1,checked:false,xp:0,intro:false};quiz()}
+function goalbar(){var g=S.tdate===ds(0)?S.tc:0;return "<div class='goal'><b>Meta de hoje</b><span>"+g+" de "+S.goal+(S.goal===1?" lição":" lições")+"</span><div class='gb'><i style='width:"+Math.min(100,g/S.goal*100)+"%'></i></div></div>"}
+function seg(k,a){return "<div class='seg'>"+a.map(function(it){return "<button class='sg"+(S[k]===it[0]?" on":"")+"' data-k='"+k+"' data-v='"+it[0]+"'>"+it[1]+"</button>"}).join("")+"</div>"}
+function shop(){function it(k,n,c,t){return "<div class='goal'><b>"+n+" · "+c+" 🪙</b><span>"+t+" Você tem "+S[k]+".</span><button class='btn buy' data-b='"+k+"' style='margin-top:10px'"+(S.coins<c?" disabled":"")+">Comprar</button></div>"}return "<h2 class='mh'>Loja</h2><p class='sub' style='margin-bottom:10px'>Ganhe moedas abrindo o baú de cada unidade.</p>"+it("extra","Vida extra",30,"Na próxima lição, você começa com 6 vidas.")+it("freeze","Escudo de sequência",60,"Se você faltar um dia, ele salva a sua sequência.")}
+function opts(){return "<div class='opts2'><div class='ol'><span>Tema</span>"+seg("theme",[["auto","Auto"],["light","Claro"],["dark","Escuro"]])+"</div><div class='ol'><span>Som</span>"+seg("snd",[[1,"Ligado"],[0,"Desligado"]])+"</div><div class='ol'><span>Vibração</span>"+seg("vib",[[1,"Ligada"],[0,"Desligada"]])+"</div><div class='ol'><span>Meta diária</span>"+seg("goal",[[1,"1"],[2,"2"],[3,"3"]])+"</div></div>"}
+function guide(){var L="target='_blank' rel='noopener' ";return "<div class='gd'><h2>Para ir além</h2><ul><li>Este app ensina a base do HTML. Para praticar de verdade, escreva o código num editor e abra o arquivo no navegador.</li><li>Depois do HTML, o próximo passo natural é o CSS, para dar cor e layout às páginas.</li></ul><div class='lk'><a "+L+"href='https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Structuring_content'>MDN: estruturando conteúdo com HTML</a><a "+L+"href='https://developer.mozilla.org/pt-BR/docs/Web/HTML'>MDN: referência de HTML</a></div></div>"}
+var GOOD=["Isso aí!","Mandou bem!","Perfeito!","Na mosca!","Boa!"],BAD=["Quase!","Sem stress, bora de novo.","Errar faz parte.","Vamos ver o porquê."],TT=["Iniciante","Aprendiz","Dev Júnior","Dev Pleno","Dev Sênior","Mestre do HTML"];
+function ch(q){var t=esc(q.c);if(q.c.indexOf("___")<0)return t;return t.replace("___","<b class='bl"+(Q.sel>=0?" fl":"")+(Q.checked?(Q.sel===q.a?" ok":" bad"):"")+"'>"+(Q.sel>=0?esc(q.o[Q.sel]):"&nbsp;&nbsp;&nbsp;")+"</b>")}
+function fbmsg(ok){var a=ok?GOOD:BAD,m=a[Math.floor(Math.random()*a.length)];return ok&&Q.cb>=3?m+" 🔥 "+Q.cb+" seguidas":m}
+function lvl(){var n=Math.floor(S.xp/200)+1,t=TT[Math.min(n-1,TT.length-1)];return "<div class='lv'><b>Nível "+n+"</b><span>"+t+"</span><div class='gb'><i style='width:"+(S.xp%200)/2+"%'></i></div><small>"+(200-S.xp%200)+" XP para o próximo nível</small></div>"}
+function medals(){var M=[["Primeira lição",S.done.length>=1],["5 lições",S.done.length>=5],["Todas as lições",S.done.length>=LESSONS.length],["3 dias seguidos",S.streak>=3],["Baú aberto",S.chu.length>=1],["500 XP",S.xp>=500]];return "<h2 class='mh'>Medalhas</h2><div class='md'>"+M.map(function(m){return "<div class='mdl"+(m[1]?" on":"")+"'>"+(m[1]?"✓":"🔒")+"<span>"+m[0]+"</span></div>"}).join("")+"</div>"}
+var TM=I("<circle cx='12' cy='13' r='7'/><path d='M12 9v4l2 2M9 3h6'/>",1),ZAP="<svg class='zap' viewBox='0 0 120 112' aria-hidden='true'><path d='M14 78l-8-14 12-6-8-16 12-6'/><path d='M108 34l8 14-12 6 8 16-12 6'/><path d='M40 8l8 8-6 6 10 8'/><path d='M82 104l-8-8 6-6-10-8'/></svg>",STAR="<path d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.8 6.5 20.9l1-6.1L3.1 10.5l6.1-.9z'/>";
+function stars(n){var s="";for(var k=0;k<3;k++)s+=I(STAR,0,k<n?"sp":"mt");return s}
+function popAt(b,key,html,cls){var old=document.querySelector(".pp"),same=old&&old.dataset.i===key;if(old)old.remove();if(same)return null;var row=b.parentNode;row.insertAdjacentHTML("afterend","<div class='pp "+(cls||"")+"' data-i='"+key+"'>"+html+"</div>");var pp=row.nextSibling,pr=pp.getBoundingClientRect(),nr=b.getBoundingClientRect();pp.style.setProperty("--ax",(nr.left+nr.width/2-pr.left)+"px");pp.scrollIntoView({block:"nearest",behavior:"smooth"});return pp}
+function lockPop(b){popAt(b,"l"+(b.dataset.i||"")+"-"+(b.dataset.c||"")+"-"+(b.dataset.u||""),"Complete todos os níveis acima para desbloquear isso!","lk")}
+function chPop(b){var pp=popAt(b,"c"+b.dataset.u,"<b>Desafio relâmpago</b><span>5 perguntas em 60 segundos</span><button class='pgo' id='pgo'>Começar +50 XP</button>");if(pp)document.getElementById("pgo").onclick=function(){chal(+b.dataset.u)}}
+function chalRow(ui,j,u){var o=OFF[j%8],all=u.l.every(function(li){return isDone(li)}),st=S.st[ui]||0;return lnk(OFF[(j-1)%8],o)+"<div class='row' style='transform:translateX("+o+"px)'>"+(all&&!st?"<em class='go'>Relâmpago</em>":"")+"<button class='node ch"+(all?"":" lock")+"' data-u='"+ui+"' aria-label='Desafio relâmpago'><span class='nb'></span><span class='nf'>"+TM+"</span></button><div class='stars'>"+stars(st)+"</div></div>"}
+function chal(u){var pool=[];UNITS[u].l.forEach(function(li){pool=pool.concat(LESSONS[li].q)});pool.sort(function(){return Math.random()-.5});var qs=pool.slice(0,5);Q={i:-2,u:u,p:0,qs:qs,n:0,ok:0,total:5,hearts:5,sel:-1,checked:false,xp:0,intro:false,t:60};Q.iv=setInterval(function(){Q.t--;var e=document.getElementById("tm");if(e)e.textContent=Q.t+"s";if(Q.t<=0)endC()},1000);quiz()}
+function nextC(){var q=Q.qs.shift(),ok=Q.sel===q.a;Q.n++;if(ok)Q.ok++;Q.sel=-1;Q.checked=false;Q.hit=false;if(!Q.qs.length)return endC();quiz()}
+function endC(){if(Q.iv){clearInterval(Q.iv);Q.iv=0}var ok=Q.ok||0,st=ok>=5?3:ok>=4?2:ok>=3?1:0,xp=ok*10,u=Q.u;S.xp+=xp;S.st[u]=Math.max(S.st[u]||0,st);save();app.innerHTML="<div class='center'><p class='big'>"+(st?"🎉":"💔")+"</p><h1>Desafio relâmpago</h1><p class='sub'>"+ok+" de 5 certas"+(Q.t<=0?" · o tempo acabou":"")+"</p><div class='stars big2'>"+stars(st)+"</div><div class='stats'><div class='stat'>⭐ +"+xp+"</div></div></div><div class='foot'><button class='btn ok' id='back'>Voltar às lições</button></div>";document.getElementById("back").onclick=home;if(st===3)conf();beep(st?784:170,.25)}
+function start(i,p){p=p||0;Q={i:i,p:p,qs:LESSONS[i].q.slice(),n:0,total:LESSONS[i].q.length,hearts:5+(S.extra>0?(S.extra--,save(),1):0),sel:-1,checked:false,xp:0,intro:p===0};quiz()}
+function intro(){
+  var l=LESSONS[Q.i];
+  var h='<div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div></div><div class="chip">❤️ '+Q.hearts+'</div></div><h1>'+esc(l.t)+'</h1>';
+  l.i.b.forEach(function(p){h+='<p class="sub" style="color:var(--ink)">'+esc(p)+'</p>'});
+  h+='<pre>'+esc(l.i.c)+'</pre><div class="foot"><button class="btn" id="ok">Entendi, vamos lá</button></div>';
+  app.innerHTML=h;
+  document.getElementById("quit").onclick=home;
+  document.getElementById("ok").onclick=function(){Q.intro=false;quiz()};
+}
+function quiz(){
+  if(Q.intro)return intro();
+  var q=Q.qs[0];
+  var h='<div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:'+(Q.pw||0)+'%"></i></div><button class="x" id="tip" aria-label="Rever explicação">💡</button><div class="chip'+(Q.hit?' hit':'')+'">'+(Q.i===-2?TM+' <s id="tm">'+Q.t+'s</s>':'❤️ '+Q.hearts)+'</div></div>';
+  h+='<div class="q">'+esc(q.p)+'</div>'+(q.c?'<pre>'+ch(q)+'</pre>':'')+'<div class="opts'+(q.c&&q.c.indexOf("___")>-1?' chips':'')+'">';
+  q.o.forEach(function(o,k){
+    var c="opt";
+    if(Q.checked){if(k===q.a)c+=" right";else if(k===Q.sel)c+=" wrong"}else if(k===Q.sel)c+=" sel";
+    h+='<button class="'+c+'" data-k="'+k+'"'+(Q.checked?' disabled':'')+'>'+esc(o)+'</button>';
+  });
+  h+='</div><div class="foot">';
+  if(Q.checked){
+    var ok=Q.sel===q.a;
+    h+='<div class="fb '+(ok?'ok':'bad')+'"><span class="fm">'+MASC(ok?"cheer":"sad")+'</span><div><b>'+fbmsg(ok)+'</b>'+esc(q.x)+'</div></div><button class="btn '+(ok?'ok':'bad')+'" id="go">Continuar</button>';
+  }else h+='<button class="btn" id="chk"'+(Q.sel<0?' disabled':'')+'>Verificar</button>';
+  app.innerHTML=h+'</div>';
+  document.getElementById("quit").onclick=ask;
+  document.getElementById("tip").onclick=function(){if(Q.i>=0){Q.intro=true;quiz()}};
+  var bi=app.querySelector(".bar i"),bw=Q.n/Q.total*100;Q.pw=bw;setTimeout(function(){bi.style.width=bw+"%"},30);Q.hit=false;
+  app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){if(!Q.checked){Q.sel=+b.dataset.k;quiz()}}});
+  var c=document.getElementById("chk");if(c)c.onclick=function(){Q.checked=true;var ok=Q.sel===Q.qs[0].a;Q.cb=ok?(Q.cb||0)+1:0;try{S.vib&&navigator.vibrate&&navigator.vibrate(ok?15:[40,40,40])}catch(e){}if(ok){beep(660,.12);setTimeout(function(){beep(880,.18)},110)}else beep(170,.3);quiz()};
+  var g=document.getElementById("go");if(g)g.onclick=next;
+}
+function next(){if(Q.i===-2)return nextC();
+  var q=Q.qs.shift(),ok=Q.sel===q.a;
+  if(ok){Q.n++;Q.xp+=10}else{Q.hearts--;Q.qs.push(q)}Q.hit=!ok;
+  Q.sel=-1;Q.checked=false;
+  if(Q.hearts<=0)return lose();
+  if(!Q.qs.length)return win();
+  quiz();
+}
+function lose(){
+  app.innerHTML='<div class="center"><p class="big">💔</p><h1>Acabaram as vidas</h1><p class="sub">Errar faz parte. Tente a lição de novo.</p></div><div class="foot"><button class="btn" id="again">Tentar de novo</button></div>';
+  document.getElementById("again").onclick=function(){Q.i<0?prac():start(Q.i,Q.p)};
+}
+function win(){
+  var today=ds(0);
+  if(S.last!==today){
+    var y=ds(1);
+    S.streak=(S.last===y)?S.streak+1:((S.freeze>0&&S.last===ds(2))?(S.freeze--,S.streak+1):1);S.last=today;S.days.push(today);S.days=S.days.slice(-60);
+  }
+  [523,659,784].forEach(function(f,k){setTimeout(function(){beep(f,.2)},k*130)});if(S.tdate!==today){S.tdate=today;S.tc=0}S.xp+=Q.xp;if(Q.i>=0){S.tc++;var key="L"+Q.i;if(S.done.indexOf(key)<0)S.done.push(key)}save();
+  app.innerHTML='<div class="center"><p class="big">🎉</p><h1>Lição concluída!</h1><div class="stats"><div class="stat">⭐ +'+Q.xp+'</div><div class="stat">🔥 '+S.streak+' dia'+(S.streak===1?'':'s')+'</div></div></div><div class="foot"><button class="btn ok" id="back">Voltar às lições</button></div>';
+  document.getElementById("back").onclick=home;conf();
+}
+var qp=new URLSearchParams(location.search).get("tab");if(qp==="prac"||qp==="streak"||qp==="me")T=qp;
+theme();home();
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
+</body>
+</html>
